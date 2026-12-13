@@ -15,6 +15,7 @@ import data/markdown
 import data/page.{type Page, Page}
 import data/post.{type Post, Post}
 import data/project.{type Project, Project}
+import gleam/bit_array
 import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
@@ -334,7 +335,9 @@ fn count_words(markdown: String) -> Int {
       case ch {
         " " | "\n" | "\t" -> #(count, False)
         _ ->
-          case string.byte_size(ch) > 1 {
+          // Multi-byte (non-ASCII) graphemes — e.g. CJK characters — each
+          // count as a word of their own.
+          case bit_array.byte_size(bit_array.from_string(ch)) > 1 {
             True -> #(count + 1, False)
             False ->
               case in_word {
