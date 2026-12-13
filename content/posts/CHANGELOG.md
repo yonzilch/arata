@@ -21,6 +21,22 @@ For example, project-specific sections such as
 
 ---
 
+## [v1.8.2] — 2026-12-13
+
+### Added
+
+- Added the `asciinema` shortcode for embedding asciinema terminal recordings, e.g. `{{ asciinema(src="/casts/demo.cast", cols=80, theme="dracula", autoplay=true) }}`. Only `src` (an asciicast `.cast` URL or path, including asciinema.org recording `.cast` URLs) is required; `cols`, `rows`, `speed`, `idle_time_limit`, `start_at`, `poster`, `theme`, `preload`, `loop`, `autoplay`, `title`, and `caption` are optional and validated strictly at build time, with invalid values failing the build and naming the source file. The shortcode expands to semantic fallback markup (player holder plus a direct recording-source link), and the asciinema player (pinned 3.19.0 via jsDelivr by default) is loaded lazily at runtime only on pages containing an embed, with one player per container and disposal on route changes.
+- Made the asciinema player assets configurable via `assets.asciinema_player_url` and `assets.asciinema_player_css_url` in `content/arata.toml`, threaded through the full config pipeline (decode, resolve, validate, encode) like the existing video player assets, with backward-compatible runtime decoding for older content indexes.
+
+### Fixed
+
+- Replaced the deprecated `string.byte_size` in word counting with `bit_array.byte_size(bit_array.from_string(...))`, removing the deprecation warning while keeping the CJK-aware word counts unchanged.
+
+### Documentation
+
+- Documented the asciinema shortcode in the shortcode reference (including a live asciinema.org-hosted example) and the new `[assets]` keys in the configuration guide.
+
+---
 ## [v1.8.1] — 2026-12-13
 
 ### Added
