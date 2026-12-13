@@ -21,6 +21,28 @@ For example, project-specific sections such as
 
 ---
 
+## [v1.8.1] — 2026-12-13
+
+### Added
+
+- Added strict TypeScript type checking for the JavaScript FFI layer and the dev script: all modules under `src/ffi/` are now JSDoc-typed and checked with `tsc --checkJs --strict` via `bun run typecheck` (enforced in CI), with ambient declarations for the CDN-loaded globals (`hljs`, MathJax, Mermaid, ArtPlayer, Hls.js, GoatCounter) in `src/ffi/globals.d.ts`. The FFI files remain plain `.mjs` — no TypeScript compile step was added to the build, and there are no runtime behavior changes.
+- Added Node.js 24 to the Nix devshell, so `gleam test` and `gleam run` work inside `nix develop` without relying on a host-installed Node.
+
+### Changed
+
+- Updated CI from Gleam 1.14.0 to Gleam 1.19.2 and reformatted the sources with the Gleam 1.19 formatter (formatting-only changes in 13 files; `gleam format --check` now passes and is enforced in CI).
+- Updated Gleam dependencies within the declared constraints: gleam_stdlib 1.3.2, lustre 5.8.0, mork 1.12.3, simplifile 2.7.0, gleam_http 4.5.0, gleam_otp 1.3.0, gleam_time 1.12.0, gleam_fetch 1.4.1, gleam_httpc 5.1.0, gleam_javascript 1.0.1, casefold 2.2.0, and splitter 1.3.0.
+- Updated the Nix flake inputs (nixpkgs to the 2026-12-09 revision), bringing the devshell to Gleam 1.19.2, Bun 1.4.5, and Node.js 24.22.3.
+
+### CI
+
+- Pinned Node.js 24 in the deploy workflow via `actions/setup-node` instead of relying on the runner's preinstalled Node, added a frozen-lockfile `bun install` step, and added `gleam format --check` and `bun run typecheck` steps to the build job.
+
+### Documentation
+
+- Synced the README and development workflow documentation with the current CSS, dependencies, and the new typecheck command.
+
+---
 ## [v1.8.0] — 2026-11-08
 
 ### Added
