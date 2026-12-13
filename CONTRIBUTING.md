@@ -45,9 +45,11 @@ Before contributing, make sure your local environment can run the project comman
 Typical commands:
 
 ```sh
+bun install          # once, for the TypeScript checker (devDependencies)
 gleam build
 gleam check
 gleam test
+bun run typecheck    # strict `tsc` over the JSDoc-typed FFI in src/ffi/ and scripts/dev.ts
 gleam format
 gleam format --check
 gleam run
@@ -59,6 +61,7 @@ A contribution is expected to pass at least:
 gleam format --check
 gleam check
 gleam test
+bun run typecheck
 ```
 
 If your change affects runtime behavior, also verify it with an appropriate `gleam run` path or a focused manual test.
@@ -167,6 +170,7 @@ Before opening a pull request, also run:
 gleam format --check
 gleam check
 gleam test
+bun run typecheck
 ```
 
 ## Issue Guidelines
@@ -296,6 +300,7 @@ Suggested PR checklist:
 - [ ] Code is formatted
 - [ ] `gleam check` passes
 - [ ] `gleam test` passes
+- [ ] `bun run typecheck` passes (for changes touching `src/ffi/` or `scripts/`)
 - [ ] Tests were added or updated where needed
 - [ ] No unrelated refactor is included
 - [ ] Public API changes are explicitly called out
