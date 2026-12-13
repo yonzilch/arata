@@ -152,6 +152,10 @@ pub type Config {
     artplayer_cdn_url: String,
     /// Resolved public hls.js runtime asset URL.
     hls_cdn_url: String,
+    /// Resolved public asciinema-player runtime asset URL.
+    asciinema_player_cdn_url: String,
+    /// Resolved public asciinema-player stylesheet URL.
+    asciinema_player_css_cdn_url: String,
     /// Explicit grammar URLs for languages not included in the Highlight.js
     /// runtime bundle. Keys are normalized language names; values are URLs or
     /// site-relative paths to Highlight.js-compatible grammar scripts.
@@ -257,6 +261,14 @@ pub fn default() -> Config {
       defaults.artplayer_url(),
     ),
     hls_cdn_url: config_url.resolve_site_url(base_path, defaults.hls_url()),
+    asciinema_player_cdn_url: config_url.resolve_site_url(
+      base_path,
+      defaults.asciinema_player_url(),
+    ),
+    asciinema_player_css_cdn_url: config_url.resolve_site_url(
+      base_path,
+      defaults.asciinema_player_css_url(),
+    ),
     syntax_highlight_grammars: dict.new(),
     sidebar_enabled: defaults.sidebar_enabled(),
     floating_buttons_enabled: defaults.floating_buttons_enabled(),

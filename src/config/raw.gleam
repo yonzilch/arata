@@ -168,6 +168,8 @@ pub type RawAssets {
     syntax_highlight_url: Option(String),
     artplayer_url: Option(String),
     hls_url: Option(String),
+    asciinema_player_url: Option(String),
+    asciinema_player_css_url: Option(String),
   )
 }
 

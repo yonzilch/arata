@@ -525,21 +525,33 @@ fn validate_feature_assets(
     application.syntax_highlight_enabled,
     application.syntax_highlight_cdn_url,
   ))
-  |> append_errors(validate_video_asset(
+  |> append_errors(validate_required_asset(
     source_path,
     "assets",
     "artplayer_url",
     application.artplayer_cdn_url,
   ))
-  |> append_errors(validate_video_asset(
+  |> append_errors(validate_required_asset(
     source_path,
     "assets",
     "hls_url",
     application.hls_cdn_url,
   ))
+  |> append_errors(validate_required_asset(
+    source_path,
+    "assets",
+    "asciinema_player_url",
+    application.asciinema_player_cdn_url,
+  ))
+  |> append_errors(validate_required_asset(
+    source_path,
+    "assets",
+    "asciinema_player_css_url",
+    application.asciinema_player_css_cdn_url,
+  ))
 }
 
-fn validate_video_asset(
+fn validate_required_asset(
   source_path: String,
   section: String,
   key: String,
@@ -554,7 +566,7 @@ fn validate_video_asset(
         Some(key),
         Some("an HTTP, HTTPS, protocol-relative, or site-local asset URL"),
         Some(""),
-        "video runtime asset URL must not be empty",
+        "runtime asset URL must not be empty",
       ),
     ]
     _ -> validate_runtime_asset_url(source_path, section, key, asset_url)

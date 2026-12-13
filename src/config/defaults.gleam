@@ -182,6 +182,19 @@ pub fn hls_url() -> String {
   "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"
 }
 
+/// Default asciinema-player runtime asset URL.
+///
+/// Pinned jsDelivr bundle, loaded on demand only when a mounted page
+/// contains an `asciinema` shortcode embed.
+pub fn asciinema_player_url() -> String {
+  "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"
+}
+
+/// Default asciinema-player stylesheet URL.
+pub fn asciinema_player_css_url() -> String {
+  "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css"
+}
+
 /// Default Gleam grammar asset URL.
 ///
 /// Uses a pinned CDN release of a Highlight.js-compatible Gleam grammar.

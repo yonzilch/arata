@@ -465,6 +465,12 @@ fn decode_assets(
 
   let hls_url = optional_string(source_path, section, table, "hls_url")
 
+  let asciinema_player_url =
+    optional_string(source_path, section, table, "asciinema_player_url")
+
+  let asciinema_player_css_url =
+    optional_string(source_path, section, table, "asciinema_player_css_url")
+
   let errors =
     unknown_key_errors(source_path, Some(section), table, [
       "mathjax_url",
@@ -472,12 +478,16 @@ fn decode_assets(
       "syntax_highlight_url",
       "artplayer_url",
       "hls_url",
+      "asciinema_player_url",
+      "asciinema_player_css_url",
     ])
     |> append_field_errors(mathjax_url)
     |> append_field_errors(mermaid_url)
     |> append_field_errors(syntax_highlight_url)
     |> append_field_errors(artplayer_url)
     |> append_field_errors(hls_url)
+    |> append_field_errors(asciinema_player_url)
+    |> append_field_errors(asciinema_player_css_url)
 
   Field(
     value: Some(RawAssets(
@@ -486,6 +496,8 @@ fn decode_assets(
       syntax_highlight_url: syntax_highlight_url.value,
       artplayer_url: artplayer_url.value,
       hls_url: hls_url.value,
+      asciinema_player_url: asciinema_player_url.value,
+      asciinema_player_css_url: asciinema_player_css_url.value,
     )),
     errors: errors,
   )

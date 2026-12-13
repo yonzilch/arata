@@ -194,6 +194,16 @@ fn decode_application_config() -> decode.Decoder(config.Config) {
     defaults.hls_url(),
     decode.string,
   )
+  use asciinema_player_cdn_url <- decode.optional_field(
+    "asciinema_player_cdn_url",
+    defaults.asciinema_player_url(),
+    decode.string,
+  )
+  use asciinema_player_css_cdn_url <- decode.optional_field(
+    "asciinema_player_css_cdn_url",
+    defaults.asciinema_player_css_url(),
+    decode.string,
+  )
   use syntax_highlight_grammars <- decode.field(
     "syntax_highlight_grammars",
     decode.dict(decode.string, decode.string),
@@ -239,6 +249,8 @@ fn decode_application_config() -> decode.Decoder(config.Config) {
     syntax_highlight_cdn_url: syntax_highlight_cdn_url,
     artplayer_cdn_url: artplayer_cdn_url,
     hls_cdn_url: hls_cdn_url,
+    asciinema_player_cdn_url: asciinema_player_cdn_url,
+    asciinema_player_css_cdn_url: asciinema_player_css_cdn_url,
     syntax_highlight_grammars: syntax_highlight_grammars,
     sidebar_enabled: sidebar_enabled,
     floating_buttons_enabled: floating_buttons_enabled,

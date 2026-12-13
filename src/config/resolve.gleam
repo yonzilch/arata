@@ -193,6 +193,14 @@ pub fn resolve_from(
             assets.artplayer_url,
           ),
           hls_cdn_url: resolve_runtime_asset_url(site.base_path, assets.hls_url),
+          asciinema_player_cdn_url: resolve_runtime_asset_url(
+            site.base_path,
+            assets.asciinema_player_url,
+          ),
+          asciinema_player_css_cdn_url: resolve_runtime_asset_url(
+            site.base_path,
+            assets.asciinema_player_css_url,
+          ),
           syntax_highlight_grammars: grammars,
           sidebar_enabled: features.sidebar,
           floating_buttons_enabled: features.floating_buttons,
@@ -287,6 +295,8 @@ type ResolvedAssets {
     syntax_highlight_url: String,
     artplayer_url: String,
     hls_url: String,
+    asciinema_player_url: String,
+    asciinema_player_css_url: String,
   )
 }
 
@@ -481,6 +491,8 @@ fn resolve_assets(raw: Option(RawAssets)) -> ResolvedAssets {
         syntax_highlight_url: None,
         artplayer_url: None,
         hls_url: None,
+        asciinema_player_url: None,
+        asciinema_player_css_url: None,
       )
   }
 
@@ -493,6 +505,14 @@ fn resolve_assets(raw: Option(RawAssets)) -> ResolvedAssets {
     ),
     artplayer_url: unwrap(raw.artplayer_url, defaults.artplayer_url()),
     hls_url: unwrap(raw.hls_url, defaults.hls_url()),
+    asciinema_player_url: unwrap(
+      raw.asciinema_player_url,
+      defaults.asciinema_player_url(),
+    ),
+    asciinema_player_css_url: unwrap(
+      raw.asciinema_player_css_url,
+      defaults.asciinema_player_css_url(),
+    ),
   )
 }
 

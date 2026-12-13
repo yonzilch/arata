@@ -166,6 +166,10 @@ syntax_highlight_url = "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.1
 # native playback.
 artplayer_url = "https://cdn.jsdelivr.net/npm/artplayer@5.4.0/dist/artplayer.js"
 hls_url = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"
+# Default asciinema-player JS and CSS assets loaded on demand for the
+# `asciinema` shortcode. Pages without asciinema embeds never load either.
+asciinema_player_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"
+asciinema_player_css_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css"
 
 [syntax_highlight_grammars]
 # Additional Highlight.js language grammars loaded at runtime.

@@ -101,6 +101,14 @@ pub fn application_to_json(application: config.Config) -> json.Json {
     #("artplayer_cdn_url", json.string(application.artplayer_cdn_url)),
     #("hls_cdn_url", json.string(application.hls_cdn_url)),
     #(
+      "asciinema_player_cdn_url",
+      json.string(application.asciinema_player_cdn_url),
+    ),
+    #(
+      "asciinema_player_css_cdn_url",
+      json.string(application.asciinema_player_css_cdn_url),
+    ),
+    #(
       "syntax_highlight_grammars",
       json.dict(application.syntax_highlight_grammars, fn(k) { k }, json.string),
     ),
