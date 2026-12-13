@@ -221,6 +221,15 @@ pub fn ffi_duplicate_stale_and_cleanup_guards_test() {
   string.contains(source, "enhance_echarts_embeds") |> should.be_true()
 }
 
+pub fn ffi_validates_echarts_global_shape_test() {
+  // Regression: an `<h2 id="echarts">` heading makes `window.echarts` an
+  // HTMLHeadingElement via named window properties, so the loader must
+  // validate the callable surface (`init`) instead of mere existence.
+  let source = ffi_source()
+  string.contains(source, "getEChartsModule") |> should.be_true()
+  string.contains(source, "typeof candidate.init") |> should.be_true()
+}
+
 pub fn effect_exposes_enhance_and_cleanup_test() {
   let assert Ok(source) = simplifile.read("src/effect/echarts.gleam")
   string.contains(source, "echarts.ffi.mjs") |> should.be_true()

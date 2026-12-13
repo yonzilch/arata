@@ -278,21 +278,43 @@ function destroyInstance(container) {
 }
 
 /**
+ * Return the loaded ECharts module, or `null` when it is not usable yet.
+ *
+ * A plain `typeof window.echarts !== "undefined"` check is not enough:
+ * browsers expose elements with an `id` as named properties on `window`,
+ * so a heading such as `<h2 id="echarts">` makes `window.echarts` an
+ * `HTMLHeadingElement` before the runtime has loaded. Validate the
+ * callable surface instead, mirroring the Highlight.js global check in
+ * `syntax_highlight.ffi.mjs`.
+ *
+ * @returns {ArataEChartsModule | null}
+ */
+function getEChartsModule() {
+  const candidate = window.echarts;
+  if (candidate && typeof candidate.init === "function") {
+    return candidate;
+  }
+  return null;
+}
+
+/**
  * @param {string} url
  * @returns {Promise<ArataEChartsModule>}
  */
 function loadECharts(url) {
   const resolvedUrl = normalizeUrl(url, DEFAULT_ECHARTS_URL);
-  if (typeof window.echarts !== "undefined") {
-    return Promise.resolve(window.echarts);
+  const existingModule = getEChartsModule();
+  if (existingModule) {
+    return Promise.resolve(existingModule);
   }
   if (modulePromise && moduleUrl === resolvedUrl) return modulePromise;
   moduleUrl = resolvedUrl;
   modulePromise = loadScript(resolvedUrl).then(() => {
-    if (typeof window.echarts === "undefined") {
+    const loadedModule = getEChartsModule();
+    if (!loadedModule) {
       throw new Error("ECharts global missing after load");
     }
-    return window.echarts;
+    return loadedModule;
   });
   // Allow a retry after failure so a later route with an embed can succeed.
   modulePromise.catch(() => {
