@@ -256,10 +256,7 @@ pub fn default() -> Config {
       base_path,
       defaults.artplayer_url(),
     ),
-    hls_cdn_url: config_url.resolve_site_url(
-      base_path,
-      defaults.hls_url(),
-    ),
+    hls_cdn_url: config_url.resolve_site_url(base_path, defaults.hls_url()),
     syntax_highlight_grammars: dict.new(),
     sidebar_enabled: defaults.sidebar_enabled(),
     floating_buttons_enabled: defaults.floating_buttons_enabled(),

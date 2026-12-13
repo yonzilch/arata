@@ -72,10 +72,8 @@ pub type VideoError {
 /// Render a `VideoError` as a stable diagnostic message.
 pub fn render_error(error: VideoError) -> String {
   case error {
-    MissingSrc ->
-      "video shortcode missing required parameter `src`"
-    UnknownParam(param) ->
-      "video shortcode unknown parameter `" <> param <> "`"
+    MissingSrc -> "video shortcode missing required parameter `src`"
+    UnknownParam(param) -> "video shortcode unknown parameter `" <> param <> "`"
     InvalidBoolean(param, value) ->
       "video shortcode parameter `"
       <> param
@@ -216,7 +214,8 @@ fn is_safe_without_http(url: String, lowered: String) -> Bool {
   case string.starts_with(lowered, "/") {
     True -> True
     False ->
-      case string.starts_with(lowered, "./") || string.starts_with(lowered, "../")
+      case
+        string.starts_with(lowered, "./") || string.starts_with(lowered, "../")
       {
         True -> True
         False -> has_no_scheme(url)
@@ -317,7 +316,9 @@ const known_params = [
 
 const bool_params = ["autoplay", "muted", "loop"]
 
-fn parse_params(arg_string: String) -> Result(Dict(String, String), VideoError) {
+fn parse_params(
+  arg_string: String,
+) -> Result(Dict(String, String), VideoError) {
   case split_params(arg_string) {
     Ok(chunks) -> collect_fields(chunks, dict.new())
     Error(error) -> Error(error)
@@ -350,7 +351,9 @@ fn parse_chunk(chunk: String) -> Result(#(String, String), VideoError) {
   }
 }
 
-fn parse_nonempty_chunk(chunk: String) -> Result(#(String, String), VideoError) {
+fn parse_nonempty_chunk(
+  chunk: String,
+) -> Result(#(String, String), VideoError) {
   case string.split_once(chunk, "=") {
     Ok(#(key, raw_value)) -> {
       let key = string.lowercase(string.trim(key))
@@ -398,44 +401,97 @@ fn split_loop(
       let text = string.from_utf_codepoints([char])
       case escaped {
         True ->
-          split_loop(rest, chunks_rev, current <> text, in_single, in_double, False)
+          split_loop(
+            rest,
+            chunks_rev,
+            current <> text,
+            in_single,
+            in_double,
+            False,
+          )
         False ->
           case text {
             "\\" ->
-              split_loop(rest, chunks_rev, current <> text, in_single, in_double, True)
+              split_loop(
+                rest,
+                chunks_rev,
+                current <> text,
+                in_single,
+                in_double,
+                True,
+              )
             "'" ->
               case in_double {
                 True ->
                   split_loop(
-                    rest, chunks_rev, current <> text, in_single, in_double, False,
+                    rest,
+                    chunks_rev,
+                    current <> text,
+                    in_single,
+                    in_double,
+                    False,
                   )
                 False ->
                   split_loop(
-                    rest, chunks_rev, current <> text, !in_single, in_double, False,
+                    rest,
+                    chunks_rev,
+                    current <> text,
+                    !in_single,
+                    in_double,
+                    False,
                   )
               }
             "\"" ->
               case in_single {
                 True ->
                   split_loop(
-                    rest, chunks_rev, current <> text, in_single, in_double, False,
+                    rest,
+                    chunks_rev,
+                    current <> text,
+                    in_single,
+                    in_double,
+                    False,
                   )
                 False ->
                   split_loop(
-                    rest, chunks_rev, current <> text, in_single, !in_double, False,
+                    rest,
+                    chunks_rev,
+                    current <> text,
+                    in_single,
+                    !in_double,
+                    False,
                   )
               }
             "," ->
               case in_single || in_double {
                 True ->
                   split_loop(
-                    rest, chunks_rev, current <> text, in_single, in_double, False,
+                    rest,
+                    chunks_rev,
+                    current <> text,
+                    in_single,
+                    in_double,
+                    False,
                   )
                 False ->
-                  split_loop(rest, [current, ..chunks_rev], "", in_single, in_double, False)
+                  split_loop(
+                    rest,
+                    [current, ..chunks_rev],
+                    "",
+                    in_single,
+                    in_double,
+                    False,
+                  )
               }
             _ ->
-              split_loop(rest, chunks_rev, current <> text, in_single, in_double, False)
+              split_loop(
+                rest,
+                chunks_rev,
+                current <> text,
+                in_single,
+                in_double,
+                False,
+              )
           }
       }
     }
@@ -532,7 +588,10 @@ fn resolve_poster(
   }
 }
 
-fn optional_trimmed(fields: Dict(String, String), key: String) -> Option(String) {
+fn optional_trimmed(
+  fields: Dict(String, String),
+  key: String,
+) -> Option(String) {
   case dict.get(fields, key) {
     Error(_) -> None
     Ok(raw) -> {

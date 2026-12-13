@@ -47,11 +47,12 @@ pub fn empty_configuration_uses_built_in_defaults_test() {
 
   // Empty config inherits the pinned video asset defaults.
   application.artplayer_cdn_url
-  |> should.equal("https://cdn.jsdelivr.net/npm/artplayer@5.4.0/dist/artplayer.js")
+  |> should.equal(
+    "https://cdn.jsdelivr.net/npm/artplayer@5.4.0/dist/artplayer.js",
+  )
 
   application.hls_cdn_url
   |> should.equal("https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js")
-
 
   list.length(application.menu)
   |> should.equal(5)

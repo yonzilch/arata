@@ -192,10 +192,7 @@ pub fn resolve_from(
             site.base_path,
             assets.artplayer_url,
           ),
-          hls_cdn_url: resolve_runtime_asset_url(
-            site.base_path,
-            assets.hls_url,
-          ),
+          hls_cdn_url: resolve_runtime_asset_url(site.base_path, assets.hls_url),
           syntax_highlight_grammars: grammars,
           sidebar_enabled: features.sidebar,
           floating_buttons_enabled: features.floating_buttons,
@@ -490,7 +487,10 @@ fn resolve_assets(raw: Option(RawAssets)) -> ResolvedAssets {
   ResolvedAssets(
     mathjax_url: unwrap(raw.mathjax_url, defaults.mathjax_url()),
     mermaid_url: unwrap(raw.mermaid_url, defaults.mermaid_url()),
-    syntax_highlight_url: unwrap(raw.syntax_highlight_url, defaults.syntax_highlight_url()),
+    syntax_highlight_url: unwrap(
+      raw.syntax_highlight_url,
+      defaults.syntax_highlight_url(),
+    ),
     artplayer_url: unwrap(raw.artplayer_url, defaults.artplayer_url()),
     hls_url: unwrap(raw.hls_url, defaults.hls_url()),
   )

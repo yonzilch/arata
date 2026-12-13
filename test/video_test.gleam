@@ -182,7 +182,9 @@ pub fn parsed_hls_flag_test() {
   must_parse("src=\"https://example.com/stream.m3u8\"").is_hls
   |> should.be_true()
   must_parse("src=\"https://example.com/v.mp4\"").is_hls |> should.be_false()
-  must_parse("src=\"https://example.com/stream\", type=\"application/vnd.apple.mpegurl\"")
+  must_parse(
+    "src=\"https://example.com/stream\", type=\"application/vnd.apple.mpegurl\"",
+  )
   |> fn(embed) { embed.is_hls }
   |> should.be_true()
 }
@@ -209,7 +211,8 @@ pub fn generated_markup_has_no_script_or_player_naming_test() {
 }
 
 pub fn title_and_caption_render_as_figcaption_test() {
-  let html = must_render("src=\"/v.mp4\", title=\"My Title\", caption=\"My caption\"")
+  let html =
+    must_render("src=\"/v.mp4\", title=\"My Title\", caption=\"My caption\"")
   string.contains(html, "<figcaption>") |> should.be_true()
   string.contains(html, "My Title") |> should.be_true()
   string.contains(html, "My caption") |> should.be_true()
@@ -236,7 +239,8 @@ pub fn false_bool_attrs_are_omitted_test() {
 }
 
 pub fn escaping_test() {
-  let html = must_render("src=\"/v.mp4\", title=\"<b>Oops</b>\", caption=\"A & B\"")
+  let html =
+    must_render("src=\"/v.mp4\", title=\"<b>Oops</b>\", caption=\"A & B\"")
   string.contains(html, "<b>Oops</b>") |> should.be_false()
   string.contains(html, "&lt;b&gt;") |> should.be_true()
   string.contains(html, "A &amp; B") |> should.be_true()
@@ -250,8 +254,7 @@ pub fn rendering_is_stable_test() {
   let second = must_render("src=\"/a.mp4\"")
   first |> should.equal(second)
 
-  let two =
-    must_render("src=\"/a.mp4\"") <> must_render("src=\"/b.m3u8\"")
+  let two = must_render("src=\"/a.mp4\"") <> must_render("src=\"/b.m3u8\"")
   string.contains(two, "/a.mp4") |> should.be_true()
   string.contains(two, "/b.m3u8") |> should.be_true()
   // Both embeds carry the discovery marker.
@@ -300,6 +303,7 @@ pub fn expansion_leaves_plain_markdown_test() {
   let assert Ok(html) = markdown.expand_shortcodes(md)
   html |> should.equal(md)
 }
+
 pub fn expansion_preserves_fences_with_surrounding_text_test() {
   // Regression: segment joining must keep `\n` separators, otherwise the
   // closing fence (e.g. "```Hello") stops being a valid fence and the rest

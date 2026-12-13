@@ -236,6 +236,7 @@ mathjax_url = \"\"
   validate.validate_from(path, resolved)
   |> should.be_ok
 }
+
 pub fn empty_video_asset_urls_are_rejected_test() {
   let path = "test/empty-video-asset.toml"
 

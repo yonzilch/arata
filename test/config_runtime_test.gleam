@@ -286,6 +286,7 @@ pub fn runtime_encoder_emits_posts_per_page_test() {
   |> string.contains("\"posts_per_page\":25")
   |> should.equal(True)
 }
+
 pub fn runtime_encoder_emits_video_asset_urls_test() {
   let encoded =
     resolve_fixture(fixture_dir <> "/full.toml")
@@ -293,7 +294,9 @@ pub fn runtime_encoder_emits_video_asset_urls_test() {
     |> encoder.to_string
 
   encoded
-  |> string.contains("\"artplayer_cdn_url\":\"https://cdn.example.com/artplayer.js\"")
+  |> string.contains(
+    "\"artplayer_cdn_url\":\"https://cdn.example.com/artplayer.js\"",
+  )
   |> should.equal(True)
 
   encoded

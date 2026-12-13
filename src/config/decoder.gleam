@@ -460,7 +460,8 @@ fn decode_assets(
   let syntax_highlight_url =
     optional_string(source_path, section, table, "syntax_highlight_url")
 
-  let artplayer_url = optional_string(source_path, section, table, "artplayer_url")
+  let artplayer_url =
+    optional_string(source_path, section, table, "artplayer_url")
 
   let hls_url = optional_string(source_path, section, table, "hls_url")
 

@@ -525,8 +525,18 @@ fn validate_feature_assets(
     application.syntax_highlight_enabled,
     application.syntax_highlight_cdn_url,
   ))
-  |> append_errors(validate_video_asset(source_path, "assets", "artplayer_url", application.artplayer_cdn_url))
-  |> append_errors(validate_video_asset(source_path, "assets", "hls_url", application.hls_cdn_url))
+  |> append_errors(validate_video_asset(
+    source_path,
+    "assets",
+    "artplayer_url",
+    application.artplayer_cdn_url,
+  ))
+  |> append_errors(validate_video_asset(
+    source_path,
+    "assets",
+    "hls_url",
+    application.hls_cdn_url,
+  ))
 }
 
 fn validate_video_asset(

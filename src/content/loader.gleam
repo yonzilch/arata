@@ -295,6 +295,7 @@ fn load_page(path: String, filename: String) -> Result(Page, Nil) {
 
   Ok(Page(slug: slug, title: title, body: html_body, subtitle: subtitle))
 }
+
 /// Expand shortcodes in a Markdown body, surfacing the first invalid
 /// `video` shortcode as a build-time failure naming the source file.
 fn expand_body(path: String, body: String) -> String {

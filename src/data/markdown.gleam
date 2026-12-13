@@ -42,6 +42,7 @@ pub fn to_html(markdown: String) -> String {
   mork.to_html(ast)
   |> wrap_tables
 }
+
 /// Expand `video` shortcodes in Markdown before it reaches mork.
 ///
 /// Only the generic `video` shortcode is recognized here; other `{{ ... }}`
@@ -115,7 +116,8 @@ fn split_lines(
                 |> string.join("\n")
               split_lines(rest, None, [#(True, code_text), ..segments_rev], [])
             }
-            False -> split_lines(rest, fence, segments_rev, [line, ..current_rev])
+            False ->
+              split_lines(rest, fence, segments_rev, [line, ..current_rev])
           }
         None ->
           case fence_marker(trimmed) {
@@ -182,6 +184,7 @@ fn fence_marker(trimmed: String) -> Option(String) {
 fn expand_outside_inline_code(text: String) -> Result(String, String) {
   expand_scanning(text, "", False)
 }
+
 fn expand_scanning(
   text: String,
   acc: String,
@@ -214,13 +217,8 @@ fn take_backtick_run_go(text: String, run: String) -> #(String, String) {
   }
 }
 
-
-
 /// Expand `{{ video(...) }}` occurrences in one code-free fragment.
-fn expand_braces(
-  text: String,
-  acc: String,
-) -> Result(String, String) {
+fn expand_braces(text: String, acc: String) -> Result(String, String) {
   case string.split_once(text, "{{") {
     Error(_) -> Ok(acc <> text)
     Ok(#(before, rest)) ->
@@ -259,8 +257,7 @@ fn parse_video_call(trimmed: String) -> Option(String) {
     _ ->
       case string.starts_with(rest, "(") && string.ends_with(rest, ")") {
         False -> None
-        True ->
-          Some(string.slice(rest, 1, string.length(rest) - 2))
+        True -> Some(string.slice(rest, 1, string.length(rest) - 2))
       }
   }
 }

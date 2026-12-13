@@ -692,7 +692,9 @@ fn post_effects_for(
         syntax_highlight_effect,
         effect.map(codeblock_effect.enhance(), fn(_) { NoOp }),
         effect.map(note_effect.enhance(), fn(_) { NoOp }),
-        effect.map(video_effect.enhance(artplayer_cdn_url, hls_cdn_url), fn(_) { NoOp }),
+        effect.map(video_effect.enhance(artplayer_cdn_url, hls_cdn_url), fn(_) {
+          NoOp
+        }),
         mathjax_effect,
         mermaid_effect,
       ])
