@@ -36,8 +36,21 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
 
+      # Gleam's JavaScript target executes via Node (`gleam run`/`gleam test`).
+      # Pin the major version so the runner's preinstalled Node cannot drift.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Install dependencies
         run: gleam deps download
+
+      - name: Install JS dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check FFI and scripts
+        run: bun run typecheck
 
       - name: Run tests
         run: gleam test
