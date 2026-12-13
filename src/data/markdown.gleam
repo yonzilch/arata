@@ -29,6 +29,7 @@ import gleam/result
 import gleam/string
 import mork
 import mork/document.{type Options, Options}
+import shortcodes/asciinema
 import shortcodes/video
 
 /// Convert a Markdown string to its final HTML: every rendered `<table>` is
@@ -43,17 +44,19 @@ pub fn to_html(markdown: String) -> String {
   |> wrap_tables
 }
 
-/// Expand `video` shortcodes in Markdown before it reaches mork.
+/// Expand `video` and `asciinema` shortcodes in Markdown before it reaches
+/// mork.
 ///
-/// Only the generic `video` shortcode is recognized here; other `{{ ... }}`
+/// Only these two generic shortcodes are recognized here; other `{{ ... }}`
 /// constructs are passed through unchanged so existing content is preserved.
 /// Fenced code blocks and inline code spans are never expanded, which keeps
 /// documentation examples literal.
 ///
-/// Returns `Error` with a stable diagnostic on the first invalid `video`
-/// shortcode (missing `src`, unknown parameter, invalid boolean, unsafe
-/// protocol). Callers in the build pipeline turn that error into a build
-/// failure naming the source file.
+/// Returns `Error` with a stable diagnostic on the first invalid recognized
+/// shortcode (missing `src`, unknown parameter, invalid boolean or number,
+/// unsafe protocol). Certain invalid `video`/`asciinema` parameter values
+/// use shortcode-specific messages. Callers in the build pipeline turn that
+/// error into a build failure naming the source file.
 pub fn expand_shortcodes(markdown: String) -> Result(String, String) {
   expand_fenced_segments(split_fenced(markdown), "", True)
 }
@@ -217,7 +220,8 @@ fn take_backtick_run_go(text: String, run: String) -> #(String, String) {
   }
 }
 
-/// Expand `{{ video(...) }}` occurrences in one code-free fragment.
+/// Expand `{{ video(...) }}` and `{{ asciinema(...) }}` occurrences in one
+/// code-free fragment.
 fn expand_braces(text: String, acc: String) -> Result(String, String) {
   case string.split_once(text, "{{") {
     Error(_) -> Ok(acc <> text)
@@ -225,32 +229,56 @@ fn expand_braces(text: String, acc: String) -> Result(String, String) {
       case string.split_once(rest, "}}") {
         Error(_) -> Ok(acc <> before <> "{{" <> rest)
         Ok(#(inner, after)) ->
-          case video_args(inner) {
-            Some(arg_string) ->
-              case video.render(arg_string) {
-                Ok(html) -> expand_braces(after, acc <> before <> html)
-                Error(error) -> Error(video.render_error(error))
-              }
-            None -> expand_braces(after, acc <> before <> "{{" <> inner <> "}}")
+          case expand_shortcode(inner) {
+            Ok(Some(html)) -> expand_braces(after, acc <> before <> html)
+            Ok(None) ->
+              expand_braces(after, acc <> before <> "{{" <> inner <> "}}")
+            Error(message) -> Error(message)
           }
       }
   }
 }
 
-/// Extract the argument string when `inner` is a `video(...)` shortcode.
+/// Expand one `{{ ... }}` construct when it is a recognized shortcode call.
 ///
-/// Returns `None` for non-video constructs, which are left verbatim. Whitespace
-/// is tolerated around the name and parentheses.
-fn video_args(inner: String) -> Option(String) {
-  let trimmed = string.trim(inner)
-  case string.starts_with(trimmed, "video") {
-    False -> None
-    True -> parse_video_call(trimmed)
+/// Returns `Ok(None)` for unrecognized constructs, which the caller leaves
+/// verbatim, and `Error` with a stable diagnostic for invalid recognized
+/// calls.
+fn expand_shortcode(inner: String) -> Result(Option(String), String) {
+  case call_args(inner, "video") {
+    Some(arg_string) ->
+      case video.render(arg_string) {
+        Ok(html) -> Ok(Some(html))
+        Error(error) -> Error(video.render_error(error))
+      }
+    None ->
+      case call_args(inner, "asciinema") {
+        Some(arg_string) ->
+          case asciinema.render(arg_string) {
+            Ok(html) -> Ok(Some(html))
+            Error(error) -> Error(asciinema.render_error(error))
+          }
+        None -> Ok(None)
+      }
   }
 }
 
-fn parse_video_call(trimmed: String) -> Option(String) {
-  let after_name = string.slice(trimmed, 5, string.length(trimmed) - 5)
+/// Extract the argument string when `inner` is a `name(...)` shortcode call.
+///
+/// Returns `None` for other constructs, which are left verbatim. Whitespace
+/// is tolerated around the name and parentheses.
+fn call_args(inner: String, name: String) -> Option(String) {
+  let trimmed = string.trim(inner)
+  case string.starts_with(trimmed, name) {
+    False -> None
+    True -> parse_named_call(trimmed, name)
+  }
+}
+
+fn parse_named_call(trimmed: String, name: String) -> Option(String) {
+  let name_len = string.length(name)
+  let after_name =
+    string.slice(trimmed, name_len, string.length(trimmed) - name_len)
   let rest = string.trim(after_name)
   case rest {
     "" -> None
