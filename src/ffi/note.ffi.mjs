@@ -13,7 +13,9 @@ export function enhance_notes() {
     button.setAttribute("aria-expanded", "false");
 
     button.addEventListener("click", () => {
-      const content = button.nextElementSibling;
+      const content = /** @type {HTMLElement | null} */ (
+        button.nextElementSibling
+      );
       if (!content || !content.classList.contains("note-content")) return;
       const isHidden = content.style.display === "none";
       content.style.display = isHidden ? "block" : "none";

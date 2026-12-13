@@ -24,8 +24,10 @@
 // disconnected before a new one is installed, so navigating between posts
 // never leaks listeners or stacks duplicate observers.
 
+/** @type {IntersectionObserver | null} */
 let current_observer = null;
 
+/** @param {(id: string) => void} dispatch */
 export function observe_toc(dispatch) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
@@ -40,6 +42,10 @@ export function observe_toc(dispatch) {
   });
 }
 
+/**
+ * @param {(id: string) => void} dispatch
+ * @returns {IntersectionObserver | null}
+ */
 function setup_observer(dispatch) {
   const root = document.querySelector("main section.body");
   if (!root) return null;

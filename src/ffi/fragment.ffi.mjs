@@ -19,8 +19,11 @@
 // scrolls to fragments itself (top-aligned) on the next frame, so deferring
 // guarantees this module's centered scroll always runs last and wins.
 
+// @ts-ignore -- path resolves in the Gleam build output layout
+// (`build/dev/javascript/`), not from `src/`; checked at runtime by Gleam.
 import { Some, None } from "../../gleam_stdlib/gleam/option.mjs";
 
+/** @returns {boolean} */
 function prefers_reduced_motion() {
   return (
     typeof window !== "undefined" &&
@@ -32,6 +35,7 @@ function prefers_reduced_motion() {
 /// The current URL fragment, URL-decoded, or null when the URL has no
 /// fragment. Fragment ids are stored percent-encoded in the URL but heading
 /// ids in the DOM are plain strings, so the decode is required for matching.
+/** @returns {string | null} */
 function current_fragment() {
   if (typeof window === "undefined") return null;
   const hash = window.location.hash;
@@ -49,6 +53,7 @@ function current_fragment() {
 // run, so an effect that needs to touch the DOM must defer the lookup until the
 // next frames; this also guarantees our centered scroll runs after modem's own
 // top-aligned popstate scroll.
+/** @param {() => void} callback */
 function deferred(callback) {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => callback());
@@ -66,6 +71,10 @@ let scroll_generation = 0;
 // *changes*, so after a programmatic scroll it never reports the final
 // position: without this explicit report the active highlight would stay on
 // an intermediate heading.
+/**
+ * @param {(id: string) => void} dispatch
+ * @param {string} id
+ */
 function report_after_scroll(dispatch, id) {
   const generation = ++scroll_generation;
   let done = false;
@@ -89,6 +98,10 @@ function report_after_scroll(dispatch, id) {
 /// once the scroll has settled, dispatch the id so the app can highlight the
 /// navigated-to heading. No-op when the element is missing (stale fragment
 /// target, or the effect ran before the content finished rendering).
+/**
+ * @param {string} id
+ * @param {(id: string) => void} dispatch
+ */
 export function scroll_to_fragment(id, dispatch) {
   if (typeof document === "undefined" || typeof window === "undefined") return;
   deferred(() => {
@@ -106,6 +119,7 @@ export function scroll_to_fragment(id, dispatch) {
 /// Update the URL fragment via pushState. pushState does not fire hashchange
 /// and does not trigger the browser's default scroll-to-fragment behavior, so
 /// scrolling remains fully controlled by `scroll_to_fragment`.
+/** @param {string} id */
 export function set_fragment_hash(id) {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
@@ -116,6 +130,7 @@ export function set_fragment_hash(id) {
 /// Restore the fragment target after runtime content has mounted, reporting
 /// the restored target once the scroll settles (see `scroll_to_fragment`).
 /// No-op when the URL has no fragment or the target does not exist yet.
+/** @param {(id: string) => void} dispatch */
 export function restore_initial_fragment(dispatch) {
   if (typeof window === "undefined") return;
   const fragment = current_fragment();
@@ -126,6 +141,10 @@ export function restore_initial_fragment(dispatch) {
 /// Subscribe to URL fragment changes (browser back/forward, manual address-bar
 /// edits) and dispatch the decoded fragment, or None when the URL has no
 /// fragment. Returns an unsubscribe function.
+/**
+ * @param {(fragment: unknown) => void} dispatch
+ * @returns {() => void} unsubscribe function
+ */
 export function subscribe_hash_changes(dispatch) {
   if (typeof window === "undefined") return () => {};
   const handler = () => {

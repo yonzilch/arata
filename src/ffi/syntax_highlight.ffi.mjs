@@ -76,15 +76,20 @@ const LANGUAGE_ALIASES = new Map([
 ]);
 
 let scheduled = false;
+/** @type {MutationObserver | null} */
 let observer = null;
+/** @type {number | null} */
 let observerTimer = null;
 
 let loadedRuntimeUrl = null;
+/** @type {Promise<ArataHljs | null> | null} */
 let runtimePromise = null;
 
 // On-demand grammar loading state
+/** @type {Map<string, Promise<void | null>>} */
 let grammarPromises = new Map(); // normalizedLanguage -> Promise<void|null>
-let grammarLoaded = new Set();   // normalizedLanguage
+/** @type {Set<string>} */
+let grammarLoaded = new Set(); // normalizedLanguage
 
 /**
  * Build a lookup map from the Gleam list of pairs.
@@ -216,9 +221,11 @@ function stopObserver() {
  * @returns {HTMLElement[]}
  */
 function findEligibleCodeBlocks() {
-  return Array.from(document.querySelectorAll("pre > code")).filter(
+  const codeBlocks =
+    /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("pre > code"));
+  return Array.from(codeBlocks).filter(
     (codeBlock) => {
-      const pre = codeBlock.parentElement;
+      const pre = /** @type {HTMLElement | null} */ (codeBlock.parentElement);
 
       if (pre === null) {
         return false;
@@ -268,7 +275,7 @@ async function enhanceBlocks(runtimeUrl, grammarMap, blocks) {
  * share one promise and cannot append duplicate script elements.
  *
  * @param {string} runtimeUrl
- * @returns {Promise<object | null>}
+ * @returns {Promise<ArataHljs | null>}
  */
 function loadHighlighter(runtimeUrl) {
   const existingHighlighter = getHighlighter();
@@ -315,7 +322,7 @@ function loadHighlighter(runtimeUrl) {
  * Resolve runtime loading from an existing or newly created script element.
  *
  * @param {HTMLScriptElement} script
- * @param {(highlighter: object | null) => void} resolve
+ * @param {(highlighter: ArataHljs | null) => void} resolve
  */
 function attachRuntimeListeners(script, resolve) {
   const existingHighlighter = getHighlighter();
@@ -327,7 +334,7 @@ function attachRuntimeListeners(script, resolve) {
 
   let settled = false;
 
-  const finish = (value) => {
+  const finish = /** @type {(value: ArataHljs | null) => void} */ ((value) => {
     if (settled) {
       return;
     }
@@ -338,7 +345,7 @@ function attachRuntimeListeners(script, resolve) {
     script.removeEventListener("error", onError);
 
     resolve(value);
-  };
+  });
 
   const onLoad = () => {
     finish(getHighlighter());
@@ -356,7 +363,7 @@ function attachRuntimeListeners(script, resolve) {
 /**
  * Return the loaded Highlight.js browser API.
  *
- * @returns {object | null}
+ * @returns {ArataHljs | null}
  */
 function getHighlighter() {
   const highlighter = globalThis.hljs;
@@ -384,7 +391,7 @@ function findRuntimeScript(runtimeUrl) {
 
   for (const script of scripts) {
     if (script.getAttribute(SCRIPT_ATTRIBUTE) === runtimeUrl) {
-      return script;
+      return /** @type {HTMLScriptElement} */ (script);
     }
   }
 
@@ -394,7 +401,7 @@ function findRuntimeScript(runtimeUrl) {
 /**
  * Highlight each block, loading required grammars on demand.
  *
- * @param {object} highlighter
+ * @param {ArataHljs} highlighter
  * @param {Map<string, string>} grammarMap
  * @param {HTMLElement[]} blocks
  */
@@ -492,7 +499,7 @@ function loadGrammar(url, language) {
 
     let settled = false;
 
-    const finish = (value) => {
+    const finish = /** @type {(value: boolean) => void} */ ((value) => {
       if (settled) {
         return;
       }
@@ -507,7 +514,7 @@ function loadGrammar(url, language) {
       }
 
       resolve(value ? undefined : null);
-    };
+    });
 
     const onLoad = () => {
       finish(true);
@@ -528,7 +535,7 @@ function loadGrammar(url, language) {
 /**
  * Highlight one code block using its explicitly declared language.
  *
- * @param {object} highlighter
+ * @param {ArataHljs} highlighter
  * @param {HTMLElement} codeBlock
  */
 function highlightBlock(highlighter, codeBlock) {

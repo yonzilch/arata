@@ -26,15 +26,26 @@ const DEFAULT_MERMAID_URL = "/js/mermaid.esm.min.mjs";
 const MATHJAX_SCRIPT_ID = "MathJax-script";
 const MERMAID_OBSERVE_TIMEOUT_MS = 1500;
 
+/** @type {Promise<ArataMathJax> | null} */
 let mathjax_loading_promise = null;
+/** @type {string | null} */
 let mathjax_loading_url = null;
 
+/** @type {Promise<any> | null} */
 let mermaid_module_promise = null;
+/** @type {string | null} */
 let mermaid_module_url = null;
 let mermaid_render_counter = 0;
+/** @type {MutationObserver | null} */
 let mermaid_observer = null;
+/** @type {number | null} */
 let mermaid_observer_timer = null;
 
+/**
+ * @param {unknown} url
+ * @param {string} fallback
+ * @returns {string}
+ */
 function normalize_url(url, fallback) {
   if (typeof url !== "string") return fallback;
 
@@ -42,6 +53,10 @@ function normalize_url(url, fallback) {
   return trimmed.length === 0 ? fallback : trimmed;
 }
 
+/**
+ * @param {string} url
+ * @returns {string}
+ */
 function absolute_url(url) {
   try {
     return new URL(url, window.location.origin).href;
@@ -50,10 +65,16 @@ function absolute_url(url) {
   }
 }
 
+/**
+ * @param {string} left
+ * @param {string} right
+ * @returns {boolean}
+ */
 function same_url(left, right) {
   return absolute_url(left) === absolute_url(right);
 }
 
+/** @param {() => void} callback */
 function after_dom_patch(callback) {
   if (typeof window === "undefined") return;
 
@@ -62,6 +83,10 @@ function after_dom_patch(callback) {
   });
 }
 
+/**
+ * @param {string} value
+ * @returns {string}
+ */
 function decode_html_entities(value) {
   if (typeof document === "undefined") return value;
   if (typeof value !== "string" || value.length === 0) return value;
@@ -103,8 +128,9 @@ function configure_mathjax() {
   };
 }
 
+/** @returns {HTMLElement} */
 function get_math_scan_root() {
-  return (
+  return /** @type {HTMLElement} */ (
     document.querySelector("article") ||
     document.querySelector("main") ||
     document.querySelector(".content") ||
@@ -112,10 +138,14 @@ function get_math_scan_root() {
   );
 }
 
+/**
+ * @param {HTMLElement} root
+ * @returns {string}
+ */
 function text_without_skipped_math_nodes(root) {
   if (!root) return "";
 
-  const clone = root.cloneNode(true);
+  const clone = /** @type {HTMLElement} */ (root.cloneNode(true));
 
   clone
     .querySelectorAll(
@@ -135,6 +165,10 @@ function text_without_skipped_math_nodes(root) {
   return clone.textContent || "";
 }
 
+/**
+ * @param {string} text
+ * @returns {boolean}
+ */
 function has_likely_inline_dollar_math(text) {
   const matches = text.match(/\$([^\s$][^$\n]*?[^\s$])\$/g);
 
@@ -149,6 +183,7 @@ function has_likely_inline_dollar_math(text) {
   });
 }
 
+/** @returns {boolean} */
 function has_math_content() {
   const root = get_math_scan_root();
   const text = text_without_skipped_math_nodes(root);
@@ -162,8 +197,10 @@ function has_math_content() {
   return has_likely_inline_dollar_math(text);
 }
 
+/** @param {string} target_url */
 function remove_stale_mathjax_script(target_url) {
-  const existing_script = document.getElementById(MATHJAX_SCRIPT_ID);
+  const existing_script =
+    /** @type {HTMLScriptElement | null} */ (document.getElementById(MATHJAX_SCRIPT_ID));
 
   if (!existing_script) return;
 
@@ -188,6 +225,10 @@ function remove_stale_mathjax_script(target_url) {
   mathjax_loading_url = null;
 }
 
+/**
+ * @param {string} mathjax_url
+ * @returns {Promise<ArataMathJax>}
+ */
 function load_mathjax(mathjax_url) {
   const url = normalize_url(mathjax_url, DEFAULT_MATHJAX_URL);
 
@@ -211,9 +252,13 @@ function load_mathjax(mathjax_url) {
   if (existing_script) {
     mathjax_loading_url = url;
     mathjax_loading_promise = new Promise((resolve, reject) => {
-      existing_script.addEventListener("load", () => resolve(window.MathJax), {
-        once: true,
-      });
+      existing_script.addEventListener(
+        "load",
+        () => resolve(/** @type {ArataMathJax} */ (window.MathJax)),
+        {
+          once: true,
+        },
+      );
       existing_script.addEventListener("error", reject, { once: true });
     });
 
@@ -230,7 +275,7 @@ function load_mathjax(mathjax_url) {
     script.src = url;
 
     script.onload = () => {
-      resolve(window.MathJax);
+      resolve(/** @type {ArataMathJax} */ (window.MathJax));
     };
 
     script.onerror = () => {
@@ -245,14 +290,18 @@ function load_mathjax(mathjax_url) {
   return mathjax_loading_promise;
 }
 
+/** @param {ArataMathJax} mathjax */
 function run_mathjax_typeset(mathjax) {
   if (!mathjax || typeof mathjax.typesetPromise !== "function") return;
 
-  mathjax.typesetPromise().catch((error) => {
-    console.warn("[arata] MathJax typeset failed:", error);
-  });
+  mathjax.typesetPromise().catch(
+    /** @type {(error: unknown) => void} */ ((error) => {
+      console.warn("[arata] MathJax typeset failed:", error);
+    }),
+  );
 }
 
+/** @param {string} mathjax_url */
 export function typeset_math(mathjax_url = DEFAULT_MATHJAX_URL) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
@@ -263,9 +312,11 @@ export function typeset_math(mathjax_url = DEFAULT_MATHJAX_URL) {
 
     load_mathjax(url)
       .then(run_mathjax_typeset)
-      .catch((error) => {
-        console.warn("[arata] MathJax load failed:", error);
-      });
+      .catch(
+        /** @type {(error: unknown) => void} */ ((error) => {
+          console.warn("[arata] MathJax load failed:", error);
+        }),
+      );
   });
 }
 
@@ -273,6 +324,10 @@ export function typeset_math(mathjax_url = DEFAULT_MATHJAX_URL) {
 // Mermaid
 // -----------------------------------------------------------------------------
 
+/**
+ * @param {Element} code
+ * @returns {string}
+ */
 function get_code_language(code) {
   if (!code) return "";
 
@@ -293,6 +348,10 @@ function get_code_language(code) {
   return "";
 }
 
+/**
+ * @param {Element | null} node
+ * @returns {boolean}
+ */
 function is_mermaid_code_node(node) {
   if (!node || !node.classList) return false;
 
@@ -302,6 +361,10 @@ function is_mermaid_code_node(node) {
   return get_code_language(node) === "mermaid";
 }
 
+/**
+ * @param {Element | null} node
+ * @returns {boolean}
+ */
 function is_legacy_mermaid_container(node) {
   if (!node || !node.classList) return false;
 
@@ -312,6 +375,10 @@ function is_legacy_mermaid_container(node) {
   return tag === "pre" || tag === "div";
 }
 
+/**
+ * @param {HTMLElement} element
+ * @returns {string}
+ */
 function get_mermaid_source(element) {
   if (!element) return "";
 
@@ -328,12 +395,17 @@ function get_mermaid_source(element) {
   return decode_html_entities(raw);
 }
 
+/**
+ * @param {HTMLElement} element
+ * @param {string} source
+ */
 function set_mermaid_source(element, source) {
   if (!element || !element.dataset) return;
 
   element.dataset.arataMermaidSource = source;
 }
 
+/** @returns {number} */
 function normalize_mermaid_code_nodes() {
   const code_nodes = Array.from(
     document.querySelectorAll("code.language-mermaid, code.mermaid, pre code"),
@@ -345,7 +417,9 @@ function normalize_mermaid_code_nodes() {
     if (!is_mermaid_code_node(code)) continue;
 
     const pre = code.closest("pre");
-    const source = get_mermaid_source(code).trim();
+    const source = get_mermaid_source(
+      /** @type {HTMLElement} */ (code),
+    ).trim();
 
     if (source.length === 0) continue;
 
@@ -368,9 +442,12 @@ function normalize_mermaid_code_nodes() {
   return normalized_count;
 }
 
+/** @returns {number} */
 function normalize_legacy_mermaid_containers() {
   const containers = Array.from(
-    document.querySelectorAll("pre.mermaid, div.mermaid"),
+    /** @type {NodeListOf<HTMLElement>} */ (
+      document.querySelectorAll("pre.mermaid, div.mermaid")
+    ),
   );
 
   let normalized_count = 0;
@@ -392,15 +469,22 @@ function normalize_legacy_mermaid_containers() {
   return normalized_count;
 }
 
+/** @returns {HTMLElement[]} */
 function collect_mermaid_blocks() {
   normalize_mermaid_code_nodes();
   normalize_legacy_mermaid_containers();
 
-  return Array.from(document.querySelectorAll(".mermaid")).filter(
+  const blocks = Array.from(
+    /** @type {NodeListOf<HTMLElement>} */ (
+      document.querySelectorAll(".mermaid")
+    ),
+  );
+  return blocks.filter(
     (block) => get_mermaid_source(block).trim().length > 0,
   );
 }
 
+/** @param {HTMLElement} block */
 function reset_mermaid_block(block) {
   const source = get_mermaid_source(block);
 
@@ -413,6 +497,10 @@ function reset_mermaid_block(block) {
   block.textContent = source;
 }
 
+/**
+ * @param {string} mermaid_url
+ * @returns {Promise<any>}
+ */
 function load_mermaid(mermaid_url) {
   const url = normalize_url(mermaid_url, DEFAULT_MERMAID_URL);
 
@@ -434,6 +522,10 @@ function load_mermaid(mermaid_url) {
   return mermaid_module_promise;
 }
 
+/**
+ * @param {any} module
+ * @returns {ArataMermaid}
+ */
 function resolve_mermaid_api(module) {
   const candidates = [
     module && module.default,
@@ -456,6 +548,12 @@ function resolve_mermaid_api(module) {
   throw new Error("Loaded Mermaid module does not expose initialize/render");
 }
 
+/**
+ * @param {ArataMermaid} mermaid
+ * @param {HTMLElement} block
+ * @param {string} theme
+ * @returns {Promise<void>}
+ */
 async function render_mermaid_block(mermaid, block, theme) {
   const source = get_mermaid_source(block).trim();
 
@@ -496,6 +594,11 @@ async function render_mermaid_block(mermaid, block, theme) {
   }
 }
 
+/**
+ * @param {boolean} is_dark
+ * @param {string} mermaid_url
+ * @returns {Promise<number>}
+ */
 async function render_mermaid_now(is_dark, mermaid_url) {
   const blocks = collect_mermaid_blocks();
 
@@ -535,6 +638,10 @@ function stop_mermaid_observer() {
   }
 }
 
+/**
+ * @param {boolean} is_dark
+ * @param {string} mermaid_url
+ */
 function observe_until_mermaid_blocks_exist(is_dark, mermaid_url) {
   stop_mermaid_observer();
 
@@ -564,6 +671,10 @@ function observe_until_mermaid_blocks_exist(is_dark, mermaid_url) {
   }, MERMAID_OBSERVE_TIMEOUT_MS);
 }
 
+/**
+ * @param {boolean} is_dark
+ * @param {string} mermaid_url
+ */
 export function render_mermaid(is_dark, mermaid_url = DEFAULT_MERMAID_URL) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 

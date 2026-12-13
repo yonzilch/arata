@@ -28,6 +28,7 @@ export function get_theme() {
   return get_system_prefers_dark() ? "dark" : "light";
 }
 
+/** @param {string} mode `"light"`, `"dark"`, or legacy `"auto"`. */
 export function set_theme(mode) {
   try {
     window.localStorage.setItem("theme-storage", mode);
@@ -44,6 +45,7 @@ export function set_theme(mode) {
 /// Theme-toggle icon rendering is owned by Lustre (`view/header.gleam`).
 /// Do not mutate sun/moon/auto icon display or filter here, otherwise the FFI
 /// can race against Lustre's virtual DOM and show the wrong icon after refresh.
+/** @param {string} mode `"light"`, `"dark"`, or legacy `"auto"`. */
 export function apply_theme(mode) {
   const useDark =
     mode === "dark" || (mode === "auto" && get_system_prefers_dark());
@@ -59,6 +61,7 @@ export function apply_theme(mode) {
   }
 }
 
+/** @returns {boolean} */
 export function get_system_prefers_dark() {
   return (
     typeof window !== "undefined" &&
@@ -70,10 +73,16 @@ export function get_system_prefers_dark() {
 /// Register a listener for system theme changes. The callback receives `true`
 /// when the system switches to dark, `false` for light. Returns an unsubscribe
 /// function.
+/**
+ * @param {(matches: boolean) => void} dispatch
+ * @returns {() => void} unsubscribe function
+ */
 export function subscribe_to_system_changes(dispatch) {
   if (typeof window === "undefined" || !window.matchMedia) return () => {};
   const mql = window.matchMedia("(prefers-color-scheme: dark)");
-  const handler = (e) => dispatch(e.matches);
+  const handler = /** @type {(e: MediaQueryListEvent) => void} */ ((e) =>
+    dispatch(e.matches)
+  );
   mql.addEventListener("change", handler);
   return () => mql.removeEventListener("change", handler);
 }

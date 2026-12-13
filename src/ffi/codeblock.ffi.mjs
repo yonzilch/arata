@@ -28,7 +28,9 @@ const errorIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16
 const OBSERVE_TIMEOUT_MS = 1500;
 
 let scheduled = false;
+/** @type {MutationObserver | null} */
 let observer = null;
+/** @type {number | null} */
 let observerTimer = null;
 
 export function enhance_code_blocks() {
@@ -51,6 +53,7 @@ export function enhance_code_blocks() {
   });
 }
 
+/** @param {() => void} callback */
 function afterPaint(callback) {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(callback);
@@ -91,9 +94,12 @@ function stopObserver() {
   }
 }
 
+/** @returns {boolean} */
 function hasEnhanceableCodeBlocks() {
-  return Array.from(document.querySelectorAll("pre code")).some((codeBlock) => {
-    const pre = codeBlock.parentElement;
+  const blocks =
+    /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("pre code"));
+  return Array.from(blocks).some((codeBlock) => {
+    const pre = /** @type {HTMLElement | null} */ (codeBlock.parentElement);
 
     if (!pre) return false;
     if (isMermaidCodeBlock(codeBlock, pre)) return false;
@@ -103,12 +109,14 @@ function hasEnhanceableCodeBlocks() {
   });
 }
 
+/** @returns {number} */
 function enhanceNow() {
-  const blocks = document.querySelectorAll("pre code");
+  const blocks =
+    /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("pre code"));
   let enhancedCount = 0;
 
   blocks.forEach((codeBlock) => {
-    const pre = codeBlock.parentElement;
+    const pre = /** @type {HTMLElement | null} */ (codeBlock.parentElement);
     if (!pre) return;
 
     if (isMermaidCodeBlock(codeBlock, pre)) return;
@@ -162,6 +170,11 @@ function enhanceNow() {
   return enhancedCount;
 }
 
+/**
+ * @param {HTMLElement} codeBlock
+ * @param {HTMLElement} pre
+ * @returns {boolean}
+ */
 function isMermaidCodeBlock(codeBlock, pre) {
   const lang = getCodeLanguage(codeBlock);
 
@@ -176,6 +189,10 @@ function isMermaidCodeBlock(codeBlock, pre) {
   return false;
 }
 
+/**
+ * @param {HTMLElement} codeBlock
+ * @returns {string}
+ */
 function getCodeLanguage(codeBlock) {
   const dataLang = codeBlock.getAttribute("data-lang");
 
@@ -196,6 +213,11 @@ function getCodeLanguage(codeBlock) {
   return "default";
 }
 
+/**
+ * @param {HTMLElement} pre
+ * @param {HTMLButtonElement} copyBtn
+ * @param {HTMLElement} label
+ */
 function pinOnHorizontalScroll(pre, copyBtn, label) {
   let ticking = false;
 
@@ -213,12 +235,20 @@ function pinOnHorizontalScroll(pre, copyBtn, label) {
   });
 }
 
+/**
+ * @param {HTMLElement} codeBlock
+ * @returns {string}
+ */
 function getCodeText(codeBlock) {
-  const clone = codeBlock.cloneNode(true);
+  const clone = /** @type {HTMLElement} */ (codeBlock.cloneNode(true));
   clone.querySelectorAll(".giallo-ln").forEach((el) => el.remove());
-  return clone.textContent.trim();
+  return (/** @type {string} */ (clone.textContent)).trim();
 }
 
+/**
+ * @param {HTMLButtonElement} button
+ * @param {boolean} isSuccess
+ */
 function changeIcon(button, isSuccess) {
   button.innerHTML = isSuccess ? successIcon : errorIcon;
 
@@ -227,6 +257,10 @@ function changeIcon(button, isSuccess) {
   }, 2000);
 }
 
+/**
+ * @param {string} lang
+ * @returns {string}
+ */
 function normalizeLanguageClass(lang) {
   return (
     String(lang)

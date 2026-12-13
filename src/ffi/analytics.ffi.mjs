@@ -13,6 +13,10 @@ function analytics_already_injected() {
   return document.getElementById("arata-analytics") !== null;
 }
 
+/**
+ * @param {string} website_id
+ * @param {string} src
+ */
 export function inject_umami(website_id, src) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (analytics_already_injected()) return;
@@ -27,6 +31,10 @@ export function inject_umami(website_id, src) {
   document.head.appendChild(script);
 }
 
+/**
+ * @param {string} data_entity
+ * @param {string} src
+ */
 export function inject_liwan(data_entity, src) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (analytics_already_injected()) return;
@@ -41,6 +49,10 @@ export function inject_liwan(data_entity, src) {
   document.head.appendChild(script);
 }
 
+/**
+ * @param {string} data_goatcounter
+ * @param {string} src
+ */
 export function inject_goatcounter(data_goatcounter, src) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (analytics_already_injected()) return;
@@ -80,14 +92,14 @@ export function inject_goatcounter(data_goatcounter, src) {
 
   window.addEventListener("popstate", count);
 
-  const pushState = history.pushState;
+  const pushState = /** @type {any} */ (history.pushState);
   history.pushState = function () {
     const result = pushState.apply(this, arguments);
     count();
     return result;
   };
 
-  const replaceState = history.replaceState;
+  const replaceState = /** @type {any} */ (history.replaceState);
   history.replaceState = function () {
     const result = replaceState.apply(this, arguments);
     count();

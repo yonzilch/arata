@@ -6,6 +6,10 @@
 
 import { execSync } from "node:child_process";
 
+/**
+ * @param {string} command
+ * @returns {number} process exit code
+ */
 export function run_command(command) {
   // Use Bun's synchronous subprocess if available (fast, no shell quoting
   // issues), otherwise fall back to Node's execSync.
@@ -19,6 +23,6 @@ export function run_command(command) {
     execSync(command, { stdio: "inherit" });
     return 0;
   } catch (e) {
-    return e.status ?? 1;
+    return (/** @type {{ status?: number }} */ (e)).status ?? 1;
   }
 }

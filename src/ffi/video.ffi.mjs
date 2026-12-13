@@ -26,16 +26,39 @@ const DEFAULT_HLS_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.
 const SELECTOR = "[data-arata-video]";
 const OBSERVE_TIMEOUT_MS = 1500;
 
+/**
+ * @typedef {Object} ArataVideoRecord
+ * @property {Element} container
+ * @property {Element} mount
+ * @property {HTMLElement} holder
+ * @property {ArataArtPlayerInstance} art
+ * @property {ArataHlsInstance | null} hls
+ * @property {HTMLVideoElement} nativeVideo
+ * @property {(() => void) | null} readyHandler
+ */
+
+/** @type {Map<Element, ArataVideoRecord>} */
 let instances = new Map();
 let generation = 0;
 let scheduled = false;
+/** @type {MutationObserver | null} */
 let observer = null;
+/** @type {number | null} */
 let observerTimer = null;
+/** @type {Promise<ArataArtPlayerCtor> | null} */
 let artplayerPromise = null;
+/** @type {string | null} */
 let artplayerUrl = null;
+/** @type {Promise<ArataHlsCtor> | null} */
 let hlsPromise = null;
+/** @type {string | null} */
 let hlsUrl = null;
 
+/**
+ * @param {unknown} url
+ * @param {string} fallback
+ * @returns {string}
+ */
 function normalizeUrl(url, fallback) {
   if (typeof url === "string" && url.trim() !== "") return url.trim();
   return fallback;
@@ -77,6 +100,7 @@ export function cleanup_videos() {
   destroyAll();
 }
 
+/** @param {() => void} callback */
 function afterPaint(callback) {
   if (typeof window.requestAnimationFrame === "function") {
     window.requestAnimationFrame(() => window.requestAnimationFrame(callback));
@@ -85,6 +109,10 @@ function afterPaint(callback) {
   }
 }
 
+/**
+ * @param {string} playerUrl
+ * @param {string} providerUrl
+ */
 function observeUntilVideosExist(playerUrl, providerUrl) {
   if (observer || typeof MutationObserver === "undefined") return;
   if (typeof document.body === "undefined" || document.body === null) {
@@ -120,6 +148,7 @@ function stopObserver() {
   }
 }
 
+/** @returns {Element[]} */
 function findContainers() {
   return Array.from(document.querySelectorAll(SELECTOR)).filter((el) => !instances.has(el));
 }
@@ -132,6 +161,13 @@ function pruneDetached() {
   }
 }
 
+/**
+ * @param {Element[]} containers
+ * @param {number} gen
+ * @param {string} playerUrl
+ * @param {string} providerUrl
+ * @returns {Promise<void>}
+ */
 async function enhanceAsync(containers, gen, playerUrl, providerUrl) {
   let ArtplayerCtor;
   try {
@@ -166,12 +202,17 @@ async function enhanceAsync(containers, gen, playerUrl, providerUrl) {
   }
 }
 
+/**
+ * @param {Element} container
+ * @returns {boolean}
+ */
 function needsHlsProvider(container) {
   const isHls = container.getAttribute("data-video-hls") === "true";
   if (!isHls) return false;
   return !nativeHlsSupported();
 }
 
+/** @returns {boolean} */
 function nativeHlsSupported() {
   const probe = document.createElement("video");
   return Boolean(
@@ -180,8 +221,14 @@ function nativeHlsSupported() {
   );
 }
 
+/**
+ * @param {Element} container
+ * @param {ArataArtPlayerCtor} ArtplayerCtor
+ * @param {ArataHlsCtor | null} HlsCtor
+ */
 function enhanceOne(container, ArtplayerCtor, HlsCtor) {
-  const nativeVideo = container.querySelector("video");
+  const nativeVideo =
+    /** @type {HTMLVideoElement | null} */ (container.querySelector("video"));
   if (!nativeVideo) return;
   const sourceEl = nativeVideo.querySelector("source");
   const src =
@@ -207,7 +254,9 @@ function enhanceOne(container, ArtplayerCtor, HlsCtor) {
   holder.style.display = "none";
   mount.appendChild(holder);
 
+  /** @type {ArataHlsInstance | null} */
   let providerInstance = null;
+  /** @type {Record<string, any>} */
   const playerOptions = {
     container: holder,
     url: src,
@@ -222,12 +271,15 @@ function enhanceOne(container, ArtplayerCtor, HlsCtor) {
     playerOptions.type = "m3u8";
     if (useProvider) {
       playerOptions.customType = {
-        m3u8: (video, url) => {
-          const hls = new HlsCtor();
+        m3u8: /** @type {(video: HTMLVideoElement, url: string) => void} */ ((
+          video,
+          url,
+        ) => {
+          const hls = new (/** @type {ArataHlsCtor} */ (HlsCtor))();
           providerInstance = hls;
           hls.loadSource(url);
           hls.attachMedia(video);
-        },
+        }),
       };
     }
   }
@@ -248,6 +300,7 @@ function enhanceOne(container, ArtplayerCtor, HlsCtor) {
     return;
   }
 
+  /** @type {ArataVideoRecord} */
   const record = {
     container,
     mount,
@@ -298,6 +351,7 @@ function destroyAll() {
   instances.clear();
 }
 
+/** @param {Element} container */
 function destroyInstance(container) {
   const record = instances.get(container);
   if (!record) return;
@@ -340,6 +394,10 @@ function destroyInstance(container) {
   }
 }
 
+/**
+ * @param {string} url
+ * @returns {Promise<ArataArtPlayerCtor>}
+ */
 function loadArtPlayer(url) {
   const playerUrl = normalizeUrl(url, DEFAULT_ARTPLAYER_URL);
   if (typeof window.Artplayer !== "undefined") return Promise.resolve(window.Artplayer);
@@ -359,6 +417,10 @@ function loadArtPlayer(url) {
   return artplayerPromise;
 }
 
+/**
+ * @param {string} url
+ * @returns {Promise<ArataHlsCtor>}
+ */
 function loadHls(url) {
   const providerUrl = normalizeUrl(url, DEFAULT_HLS_URL);
   if (typeof window.Hls !== "undefined") return Promise.resolve(window.Hls);
@@ -377,6 +439,10 @@ function loadHls(url) {
   return hlsPromise;
 }
 
+/**
+ * @param {string} url
+ * @returns {Promise<void>}
+ */
 function loadScript(url) {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");

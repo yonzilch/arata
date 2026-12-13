@@ -42,26 +42,53 @@ const MAX_ZOOM = 5;
 const ZOOM_IN_FACTOR = 1.12;
 const ZOOM_OUT_FACTOR = 1 / 1.12;
 
+/**
+ * @typedef {{ x: number, y: number }} ArataPoint
+ * @typedef {{ x: number, y: number, tx: number, ty: number }} ArataDragStart
+ * @typedef {{ lastDistance: number }} ArataPinchState
+ *
+ * @typedef {Object} ArataGallery
+ * @property {HTMLImageElement[]} elements
+ * @property {string[]} srcs
+ * @property {string[]} alts
+ */
+
 let subscribed = false;
+/** @type {((srcs_blob: string, alts_blob: string, index: number) => void) | null} */
 let currentOpenCallback = null;
+/** @type {(() => void) | null} */
 let currentCloseCallback = null;
+/** @type {(() => void) | null} */
 let currentPreviousCallback = null;
+/** @type {(() => void) | null} */
 let currentNextCallback = null;
+/** @type {((zoomed: boolean) => void) | null} */
 let currentZoomChangedCallback = null;
 
 let zoomState = { scale: 1, tx: 0, ty: 0 };
 let isDragging = false;
 let dragged = false;
+/** @type {ArataDragStart | null} */
 let dragStart = null;
 let suppressClick = false;
 let lastZoomed = false;
 
 // Active pointers on the preview frame, used to detect pinch gestures.
+/** @type {Map<number, ArataPoint>} */
 let activePointers = new Map();
+/** @type {ArataPinchState | null} */
 let pinchState = null; // { lastDistance }
 
+/** @type {MutationObserver | null} */
 let lightboxImageObserver = null;
 
+/**
+ * @param {(srcs_blob: string, alts_blob: string, index: number) => void} onOpen
+ * @param {() => void} onClose
+ * @param {() => void} onPrevious
+ * @param {() => void} onNext
+ * @param {(zoomed: boolean) => void} onZoomChanged
+ */
 export function subscribe_to_lightbox_events(
   onOpen,
   onClose,
@@ -110,6 +137,7 @@ function ensureLightboxImageObserver() {
 // patches target a detached node. Instead the old frame is hidden with opacity
 // and a loading placeholder is shown until the new source decodes; the
 // load/error handlers fade the new image back in.
+/** @param {MutationRecord[]} mutations */
 function handleLightboxImageMutations(mutations) {
   for (const mutation of mutations) {
     if (mutation.type !== "attributes") continue;
@@ -128,12 +156,14 @@ function handleLightboxImageMutations(mutations) {
   }
 }
 
+/** @param {HTMLImageElement} image */
 function markLightboxImageLoading(image) {
   const frame = image.closest(".lightbox-image-frame");
   if (frame) frame.classList.add("lightbox-image-frame--loading");
   image.style.opacity = "0";
 }
 
+/** @param {boolean} locked */
 export function set_lightbox_scroll_lock(locked) {
   if (typeof document === "undefined") return;
 
@@ -149,7 +179,10 @@ export function set_lightbox_scroll_lock(locked) {
   // preview as loading on the next frame if its image has not decoded yet.
   if (locked) {
     window.requestAnimationFrame(() => {
-      const image = document.querySelector(".lightbox-image");
+      const image =
+        /** @type {HTMLImageElement | null} */ (
+          document.querySelector(".lightbox-image")
+        );
       if (!image) return;
       if (image.complete && image.naturalWidth > 0) return;
       markLightboxImageLoading(image);
@@ -174,7 +207,10 @@ export function reset_lightbox_zoom() {
     frame.classList.remove("lightbox-image-frame--dragging");
     frame.classList.remove("lightbox-image-frame--animating");
     frame.classList.remove("lightbox-image-frame--loading");
-    const image = frame.querySelector(".lightbox-image");
+    const image =
+      /** @type {HTMLImageElement | null} */ (
+        frame.querySelector(".lightbox-image")
+      );
     if (image) image.style.transform = "";
   }
 
@@ -183,6 +219,10 @@ export function reset_lightbox_zoom() {
   lastZoomed = false;
 }
 
+/**
+ * @param {string[]} srcs
+ * @param {number} index
+ */
 function preloadNearbyImages(srcs, index) {
   if (!Array.isArray(srcs)) return;
 
@@ -190,8 +230,10 @@ function preloadNearbyImages(srcs, index) {
   preloadImage(srcs.at(index + 1));
 }
 
+/** @type {Set<string>} */
 const preloadedImages = new Set();
 
+/** @param {string | undefined} src */
 function preloadImage(src) {
   if (!src) return;
   if (preloadedImages.has(src)) return;
@@ -206,6 +248,7 @@ function preloadImage(src) {
   }
 }
 
+/** @param {MouseEvent} event */
 function handleDocumentClick(event) {
   const target = event.target;
 
@@ -261,6 +304,7 @@ function handleDocumentClick(event) {
   });
 }
 
+/** @param {KeyboardEvent} event */
 function handleKeyDown(event) {
   if (!isLightboxOpen()) return;
 
@@ -287,6 +331,7 @@ function handleKeyDown(event) {
 
 // ZOOM -----------------------------------------------------------------------
 
+/** @param {WheelEvent} event */
 function handleLightboxWheel(event) {
   if (!isLightboxOpen()) return;
   const target = event.target;
@@ -301,6 +346,7 @@ function handleLightboxWheel(event) {
   );
 }
 
+/** @param {PointerEvent} event */
 function handleLightboxPointerDown(event) {
   if (!isLightboxOpen()) return;
   if (event.button !== 0) return;
@@ -308,7 +354,8 @@ function handleLightboxPointerDown(event) {
   if (!(target instanceof Element)) return;
   if (!target.closest(".lightbox-image-frame")) return;
 
-  const frame = target.closest(".lightbox-image-frame");
+  const frame =
+    /** @type {HTMLElement} */ (target.closest(".lightbox-image-frame"));
 
   // A second finger on the preview begins a pinch gesture.
   if (activePointers.size === 1) {
@@ -348,6 +395,7 @@ function handleLightboxPointerDown(event) {
   event.preventDefault();
 }
 
+/** @param {PointerEvent} event */
 function handleLightboxPointerMove(event) {
   if (!activePointers.has(event.pointerId)) return;
   activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -380,6 +428,7 @@ function handleLightboxPointerMove(event) {
   applyZoom();
 }
 
+/** @param {PointerEvent} event */
 function handleLightboxPointerUp(event) {
   if (!activePointers.has(event.pointerId)) return;
   activePointers.delete(event.pointerId);
@@ -423,14 +472,21 @@ function handleLightboxPointerUp(event) {
   if (frame) frame.classList.remove("lightbox-image-frame--dragging");
 }
 
+/** @returns {ArataPoint[]} */
 function framePointers() {
   return Array.from(activePointers.values());
 }
 
+/**
+ * @param {ArataPoint} a
+ * @param {ArataPoint} b
+ * @returns {number}
+ */
 function pointerDistance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+/** @param {Event} event */
 function handleLightboxImageLoad(event) {
   const target = event.target;
   if (!(target instanceof HTMLImageElement)) return;
@@ -449,6 +505,7 @@ function handleLightboxImageLoad(event) {
   applyZoom();
 }
 
+/** @param {Event} event */
 function handleLightboxImageError(event) {
   const target = event.target;
   if (!(target instanceof HTMLImageElement)) return;
@@ -460,6 +517,10 @@ function handleLightboxImageError(event) {
   if (frame) frame.classList.remove("lightbox-image-frame--loading");
 }
 
+/**
+ * @param {number} clientX
+ * @param {number} clientY
+ */
 function toggleZoomAt(clientX, clientY) {
   const frame = document.querySelector(".lightbox-image-frame");
   const image = frame && frame.querySelector(".lightbox-image");
@@ -478,6 +539,11 @@ function toggleZoomAt(clientX, clientY) {
   setZoomState(ratio, cLocalX * (1 - ratio), cLocalY * (1 - ratio));
 }
 
+/**
+ * @param {number} clientX
+ * @param {number} clientY
+ * @param {number} factor
+ */
 function zoomAt(clientX, clientY, factor) {
   const frame = document.querySelector(".lightbox-image-frame");
   const image = frame && frame.querySelector(".lightbox-image");
@@ -497,6 +563,11 @@ function zoomAt(clientX, clientY, factor) {
   setZoomState(nextScale, nextTx, nextTy);
 }
 
+/**
+ * @param {number} scale
+ * @param {number} tx
+ * @param {number} ty
+ */
 function setZoomState(scale, tx, ty) {
   const wasZoomed = zoomState.scale > 1;
   zoomState = { scale, tx, ty };
@@ -516,7 +587,10 @@ function setZoomState(scale, tx, ty) {
 
 function applyZoom() {
   const frame = document.querySelector(".lightbox-image-frame");
-  const image = frame && frame.querySelector(".lightbox-image");
+  const image =
+    /** @type {HTMLImageElement | null} */ (
+      frame && frame.querySelector(".lightbox-image")
+    );
   if (!frame || !image) return;
 
   if (zoomState.scale <= 1) {
@@ -531,7 +605,10 @@ function applyZoom() {
 
 function clampPan() {
   const frame = document.querySelector(".lightbox-image-frame");
-  const image = frame && frame.querySelector(".lightbox-image");
+  const image =
+    /** @type {HTMLImageElement | null} */ (
+      frame && frame.querySelector(".lightbox-image")
+    );
   if (!frame || !image) return;
 
   // offsetWidth/Height ignore transforms, so they report the fit size.
@@ -547,22 +624,31 @@ function clampPan() {
   zoomState.ty = clamp(zoomState.ty, -maxTy, maxTy);
 }
 
+/** @param {boolean} zoomed */
 function syncZoomedFlag(zoomed) {
   if (zoomed === lastZoomed) return;
   lastZoomed = zoomed;
   if (currentZoomChangedCallback) currentZoomChangedCallback(zoomed);
 }
 
+/**
+ * @param {number} value
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
 // HELPERS --------------------------------------------------------------------
 
+/** @returns {boolean} */
 function isLightboxOpen() {
   return document.querySelector(".lightbox-backdrop") !== null;
 }
 
+/** @returns {ArataGallery} */
 function collectBodyImageGallery() {
   const entries = Array.from(document.querySelectorAll(".body img"))
     .filter((image) => image instanceof HTMLImageElement)
@@ -606,6 +692,10 @@ function collectBodyImageGallery() {
   };
 }
 
+/**
+ * @param {HTMLImageElement} image
+ * @returns {string}
+ */
 function getImageCaption(image) {
   return (
     image.getAttribute("alt") ||
@@ -614,10 +704,18 @@ function getImageCaption(image) {
   ).trim();
 }
 
+/**
+ * @param {string[]} values
+ * @returns {string}
+ */
 function joinFields(values) {
   return values.map(sanitizeField).join(FIELD_SEPARATOR);
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 function sanitizeField(value) {
   return String(value).replaceAll(FIELD_SEPARATOR, " ");
 }
