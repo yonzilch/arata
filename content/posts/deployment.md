@@ -95,7 +95,7 @@ That narrows things down to two approaches that actually work:
    you control, so Gleam and Bun get installed as part of the workflow
    and the build happens there. This is the simplest option and needs no
    extra infrastructure — just push and go.
-2. **Bulld in local and push the built `dist/` folder** to your repo (or a dedicated
+2. **Build in local and push the built `dist/` folder** to your repo (or a dedicated
    branch), and point any static host at that folder. Since the host only
    use pre-built static files, it never needs Gleam at all — this
    is how you use Cloudflare Pages, Netlify, Vercel, or anything similar.
@@ -160,8 +160,8 @@ It's used in feeds, the sitemap, OpenGraph meta tags, and so on.
    into `dist/`.
 4. Bundles the Gleam-compiled JS into `dist/app.mjs` via `bun run build
 --minify`.
-5. Writes `content_index.json`, `search_index.json`, `atom.xml`,
-   `rss.xml`, `sitemap.xml`, `robots.txt`, and `llms.txt`.
+5. Writes `content_index.json`, `atom.xml`,
+   `rss.xml` (plus `atom.xsl`/`rss.xsl` when feeds are enabled), `sitemap.xml`, `robots.txt`, and `llms.txt`.
 
 ### Why asset paths are absolute
 
@@ -169,7 +169,7 @@ It's used in feeds, the sitemap, OpenGraph meta tags, and so on.
 
 ```html
 <script type="module" src="/app.mjs"></script>
-<link rel="stylesheet" href="/css/base.css" />
+<style>/* CSS bundled into dist/css/arata.css and inlined here by the build — no render-blocking stylesheet link */</style>
 ```
 
 This is required for deep links to work: a relative `./app.mjs` would

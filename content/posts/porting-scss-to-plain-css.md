@@ -2,12 +2,12 @@
 title = "Porting apollo's SCSS to plain CSS"
 date = "2026-06-22"
 updated = "2026-06-23"
-description = "Notes on hand-porting a SCSS design system to a single plain-CSS file — and why it's worth it."
+description = "Notes on hand-porting a SCSS design system to plain CSS modules — and why it's worth it."
 tags = ["css", "design"]
 draft = false
 +++
 
-Apollo's styles are written in SCSS with variables, `@use`, and `darken()`/`lighten()` helpers. arata ports them by hand to a single plain-CSS file to avoid pulling a Sass toolchain into the build.
+Apollo's styles are written in SCSS with variables, `@use`, and `darken()`/`lighten()` helpers. arata ports them by hand to plain CSS modules under `src/css/` (18 modules, bundled by Bun into `dist/css/arata.css` and inlined into the HTML shell) to avoid pulling a Sass toolchain into the build.
 
 ## Variables
 

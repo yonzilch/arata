@@ -1,7 +1,7 @@
 +++
 title = "Content Authoring"
 date = "2026-06-22"
-updated = "2022-06-24"
+updated = "2026-06-24"
 description = "How to author posts, projects, links, and pages as markdown with TOML frontmatter."
 tags = ["docs", "content"]
 +++
@@ -275,41 +275,23 @@ The homepage renders:
 `aratafetch` is an optional neofetch-style ASCII summary block shown at the
 bottom of the homepage, after the Markdown body.
 
-It is configured in `src/config.gleam`, not in homepage frontmatter.
+It is configured in `content/arata.toml`, not in homepage frontmatter or
+Gleam source code:
 
-Example config:
+```toml
+[features]
+aratafetch = true
 
-```gleam
-Config(
-  // ...
-  aratafetch_enabled: True,
-  aratafetch_maintained_for: Some("since 2024-06-23"),
-)
+[aratafetch]
+maintained_for = "since 2026-06-21"
 ```
 
-Disable it with:
-
-```gleam
-aratafetch_enabled: False,
-```
+Disable it by setting `aratafetch = false` under `[features]`.
 
 When disabled, no aratafetch DOM is emitted.
 
-`aratafetch_maintained_for` is an optional display string rendered as-is:
-
-```gleam
-aratafetch_maintained_for: Some("since 2024-06-23")
-```
-
-```gleam
-aratafetch_maintained_for: Some("2 years")
-```
-
-```gleam
-aratafetch_maintained_for: None
-```
-
-When `None`, the `maintained` row displays `n/a`.
+`maintained_for` is an optional display string rendered as-is. Leave it
+empty (`maintained_for = ""`) to omit the `maintained` row entirely.
 
 aratafetch currently summarizes:
 

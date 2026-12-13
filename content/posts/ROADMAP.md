@@ -859,19 +859,22 @@ project's evolution toward a leaner, more maintainable codebase.
 
 ### File-based content model
 
-Replaced the build-time `content_index.json` emission with a runtime file-based
-loader. Markdown files live under `content/{posts,pages,projects,links}/*.md`
-and are parsed at runtime by the [`mork`](https://hexdocs.pm/mork) markdown
-parser. This removes the build step's frontmatter/HTML pipeline and lets authors
-edit content without rebuilding.
+Content is authored as Markdown files under `content/{posts,pages,projects,links}/*.md` and parsed at build time by the [mork](https://hexdocs.pm/mork) markdown
+parser. The rendered HTML and frontmatter are written to
+`content_index.json`, which the SPA fetches once at boot — the browser
+never parses Markdown, and editing content requires a rebuild followed by
+re-serving the updated `dist/`.
 
 ### CSS modular split
 
-Source CSS reorganised into 10 modules under `src/css/`:
-`base`, `layout`, `components`, `post`, `toc`, `search`, `cards`, `links`,
-`syntax`, `accessibility`. The build emits each as a separate `<link>` tag
-under `dist/css/`, so each page loads only the styles it needs. Total: ~115 KB
-minified (32 KB gzipped).
+Source CSS is split into 18 modules under `src/css/` (in pipeline order:
+`fonts`, `theme`, `globals`, `typography`, `home`, `aratafetch`, `layout`,
+`components`, `pagination`, `post`, `cards`, `links`, `search`, `toc`,
+`syntax`, `lightbox`, `video`, `accessibility`). Bun bundles them into a
+single minified `dist/css/arata.css`, which the build inlines into
+`index.html` and `404.html` — pages do not load per-module `<link>` tags.
+Register new modules in the `css_modules` list in
+`src/build/pipeline.gleam`.
 
 ### Config system
 
@@ -879,8 +882,8 @@ A unified `config.gleam` reads site configuration from a single source, with
 flags for:
 
 - font families (text, header, code),
-- `rss_enabled`, `search_enabled`, `mathjax_enabled`,
-- analytics providers (GoatCounter, Umami, Google).
+- `features.rss` (feed mode: `full`/`summary`/`disabled`), `features.search`, `features.mathjax`,
+- analytics providers (GoatCounter, Umami, Liwan; Google Analytics is intentionally not supported).
 
 ### Mobile menu
 
@@ -913,15 +916,17 @@ longer wrapped in an `<a>` (`role=generic`); only the title is a link.
 ### Bundle optimization
 
 Production bundle measured at 115 KB minified (32 KB gzipped), well-optimised
-for an SPA of this scope. Achieved via the CSS modular split, removal of
-bundled web fonts (system font stacks), and tree-shaking of unused Lustre APIs.
+for an SPA of this scope. Achieved via the single Bun-bundled, inlined
+stylesheet, removal of bundled web fonts (system font stacks), and
+tree-shaking of unused Lustre APIs.
 
 ### Theme toggle modernized
 
 The theme toggle is now a plain icon button with an opacity hover, replacing
-the earlier oval-background variant. The moon/auto icons are hidden by default
-(`display: none`) so only the active icon shows, eliminating the triple-icon
-flash on first paint.
+the earlier oval-background variant. Only the `sun` and `moon` icons exist:
+the system `prefers-color-scheme` choice is resolved once at first load into
+an explicit light or dark theme, and later clicks simply flip between the
+two — there is no persistent `auto` state, so only the active icon shows.
 
 ### Post headings clickable with anchor links
 
@@ -971,14 +976,14 @@ A `forgejo.svg` icon was added to the bundled social icon set
 and `codeberg.svg`, so Forgejo links render with a recognisable glyph in both
 the navbar social row and project card footers.
 
-### Default theme icon: auto
+### Theme toggle icons
 
-The theme toggle now defaults to showing the `auto` icon; the `sun` and
-`moon` icons are hidden with `display: none` until their theme is active.
-This eliminates the triple-icon flash on first paint and makes the default
-(`auto`) state visually obvious. The toggle button also sets `appearance:
-none` to shed the user-agent's default button styling, so the icon reads as a
-plain glyph with an opacity hover.
+The theme toggle shows the `sun` icon in light theme and the `moon` icon in
+dark theme; the inactive icon is hidden with `display: none`. The first
+load resolves `prefers-color-scheme` once into an explicit light/dark
+theme, so there is no `auto` icon or triple-icon flash. The toggle button
+also sets `appearance: none` to shed the user-agent's default button
+styling, so the icon reads as a plain glyph with an opacity hover.
 
 ### Route tests for static files and deep links
 

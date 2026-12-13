@@ -295,7 +295,7 @@ Fields:
   example, `icon = "github"` resolves to `/icons/social/github.svg`.
 
 The RSS social entry is managed automatically through `features.rss` and
-must **not** be declared in `[[socials]]`. When `features.rss` is `true`,
+must **not** be declared in `[[socials]]`. When `features.rss` is enabled (`"full"` or `"summary"`; the legacy boolean `true` is equivalent to `"summary"`),
 Arata prepends a managed entry equivalent to:
 
 ```toml
@@ -304,7 +304,7 @@ url = "/rss.xml"
 icon = "rss"
 ```
 
-ahead of your declared `[[socials]]` list. When `features.rss` is `false`,
+ahead of your declared `[[socials]]` list. When `features.rss` is `"disabled"` (or the legacy boolean `false`),
 no RSS entry is added.
 
 Replace the shipped Codeberg/GitHub entries entirely with your own socials
@@ -383,7 +383,7 @@ When `true`:
 - the search button is rendered.
 - the search modal is mounted.
 - Cmd/Ctrl+K opens search.
-- `dist/search_index.json` is generated and used by the SPA.
+- search runs entirely in memory over the already-loaded post list (case-insensitive substring match across title, description, tags, and body, with a context snippet) — no separate search index file is emitted.
 
 When `false`, search UI is omitted and the global search shortcut is not
 subscribed to.
@@ -679,9 +679,11 @@ Runtime asset URLs for optional browser enhancements.
 
 ```toml
 [assets]
-mathjax_url = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-mermaid_url = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
+mathjax_url = "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"
+mermaid_url = "https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.esm.min.mjs"
 syntax_highlight_url = "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"
+artplayer_url = "https://cdn.jsdelivr.net/npm/artplayer@5.4.0/dist/artplayer.js"
+hls_url = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"
 ```
 
 A URL is required whenever its corresponding `[features]` toggle is enabled.
@@ -696,6 +698,8 @@ other site-local path).
   APIs, such as jsDelivr's `mermaid.esm.min.mjs`.
 - `syntax_highlight_url` — used only when `features.syntax_highlight =
 true`. Should point to a pinned, browser-compatible Highlight.js bundle.
+- `artplayer_url` — runtime player loaded on demand only when a mounted page contains a `video` shortcode embed. Replace with another CDN or a vendored asset if you need to avoid jsDelivr.
+- `hls_url` — HLS provider loaded on demand only for HLS sources that need it (no native playback). Pages without videos never load either player asset.
 
 ### `[syntax_highlight_grammars]`
 
@@ -1193,6 +1197,7 @@ theme.css
 globals.css
 typography.css
 home.css
+aratafetch.css
 layout.css
 components.css
 pagination.css
@@ -1203,7 +1208,7 @@ search.css
 toc.css
 syntax.css
 lightbox.css
-aratafetch.css
+video.css
 accessibility.css
 ```
 
@@ -1225,6 +1230,7 @@ This removes the previous render-blocking request chain for:
 /css/globals.css
 /css/typography.css
 /css/home.css
+/css/aratafetch.css
 /css/layout.css
 /css/components.css
 /css/pagination.css
@@ -1235,7 +1241,7 @@ This removes the previous render-blocking request chain for:
 /css/toc.css
 /css/syntax.css
 /css/lightbox.css
-/css/aratafetch.css
+/css/video.css
 /css/accessibility.css
 ```
 
@@ -1251,6 +1257,7 @@ theme
 globals
 typography
 home
+aratafetch
 layout
 components
 pagination
@@ -1261,7 +1268,7 @@ search
 toc
 syntax
 lightbox
-aratafetch
+video
 accessibility
 ```
 
@@ -1297,17 +1304,15 @@ The pipeline:
 2. loads Markdown content from `content/`
 3. parses TOML frontmatter
 4. renders Markdown to HTML
-5. writes `dist/content_index.json`
-6. writes `dist/search_index.json`
-7. writes feeds when RSS is enabled
-8. writes `dist/sitemap.xml`
-9. writes `dist/robots.txt`
-10. writes `dist/llms.txt`
-11. bundles the CSS modules to `dist/css/arata.css` with Bun
-12. writes `dist/index.html`
-13. writes `dist/404.html`
-14. copies static assets to `dist/`
-15. bundles the SPA to `dist/app.mjs` with Bun
+5. writes `dist/content_index.json` (search runs in memory over this data; no search index file is emitted)
+6. writes `dist/sitemap.xml`
+7. writes `dist/robots.txt`
+8. writes `dist/llms.txt`
+9. bundles the CSS modules to `dist/css/arata.css` with Bun
+10. writes `dist/index.html`
+11. writes `dist/404.html`
+12. copies static assets to `dist/`
+13. bundles the SPA to `dist/app.mjs` with Bun
 
 ## Output Directory
 
@@ -1319,9 +1324,10 @@ dist/
 ├── 404.html
 ├── app.mjs
 ├── content_index.json
-├── search_index.json
 ├── atom.xml
 ├── rss.xml
+├── atom.xsl
+├── rss.xsl
 ├── sitemap.xml
 ├── robots.txt
 ├── llms.txt
@@ -1332,7 +1338,7 @@ dist/
 └── images/
 ```
 
-`atom.xml` and `rss.xml` are only emitted when RSS is enabled.
+`atom.xml`, `rss.xml`, and their `.xsl` stylesheets are only emitted when RSS is enabled.
 
 ## Tips for Local Preview
 

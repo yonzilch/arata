@@ -68,7 +68,7 @@ If your change affects runtime behavior, also verify it with an appropriate `gle
 Typical repository layout:
 
 ```text
-src/arata/...
+src/*.gleam  (plus config/, build/, content/, data/, view/, ...)
 test/...
 gleam.toml
 manifest.toml
@@ -76,7 +76,7 @@ manifest.toml
 
 General expectations:
 
-- production code lives under `src/arata/...`
+- production code lives under `src/` as Gleam modules (e.g. `arata.gleam`, `route.gleam`, and the `config/`, `build/`, `content/`, `data/`, `view/` subpackages)
 - tests live under `test/...`
 - test functions end with `_test`
 - avoid placing unrelated experiments or scratch files in the repository
