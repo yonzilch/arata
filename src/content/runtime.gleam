@@ -204,6 +204,11 @@ fn decode_application_config() -> decode.Decoder(config.Config) {
     defaults.asciinema_player_css_url(),
     decode.string,
   )
+  use echarts_cdn_url <- decode.optional_field(
+    "echarts_cdn_url",
+    defaults.echarts_url(),
+    decode.string,
+  )
   use syntax_highlight_grammars <- decode.field(
     "syntax_highlight_grammars",
     decode.dict(decode.string, decode.string),
@@ -251,6 +256,7 @@ fn decode_application_config() -> decode.Decoder(config.Config) {
     hls_cdn_url: hls_cdn_url,
     asciinema_player_cdn_url: asciinema_player_cdn_url,
     asciinema_player_css_cdn_url: asciinema_player_css_cdn_url,
+    echarts_cdn_url: echarts_cdn_url,
     syntax_highlight_grammars: syntax_highlight_grammars,
     sidebar_enabled: sidebar_enabled,
     floating_buttons_enabled: floating_buttons_enabled,

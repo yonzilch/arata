@@ -201,6 +201,10 @@ pub fn resolve_from(
             site.base_path,
             assets.asciinema_player_css_url,
           ),
+          echarts_cdn_url: resolve_runtime_asset_url(
+            site.base_path,
+            assets.echarts_url,
+          ),
           syntax_highlight_grammars: grammars,
           sidebar_enabled: features.sidebar,
           floating_buttons_enabled: features.floating_buttons,
@@ -297,6 +301,7 @@ type ResolvedAssets {
     hls_url: String,
     asciinema_player_url: String,
     asciinema_player_css_url: String,
+    echarts_url: String,
   )
 }
 
@@ -493,6 +498,7 @@ fn resolve_assets(raw: Option(RawAssets)) -> ResolvedAssets {
         hls_url: None,
         asciinema_player_url: None,
         asciinema_player_css_url: None,
+        echarts_url: None,
       )
   }
 
@@ -513,6 +519,7 @@ fn resolve_assets(raw: Option(RawAssets)) -> ResolvedAssets {
       raw.asciinema_player_css_url,
       defaults.asciinema_player_css_url(),
     ),
+    echarts_url: unwrap(raw.echarts_url, defaults.echarts_url()),
   )
 }
 

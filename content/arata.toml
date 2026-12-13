@@ -170,6 +170,9 @@ hls_url = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"
 # `asciinema` shortcode. Pages without asciinema embeds never load either.
 asciinema_player_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"
 asciinema_player_css_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css"
+# Default ECharts runtime asset loaded on demand for the `echarts` shortcode.
+# Pages without echarts embeds never load it.
+echarts_url = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 
 [syntax_highlight_grammars]
 # Additional Highlight.js language grammars loaded at runtime.

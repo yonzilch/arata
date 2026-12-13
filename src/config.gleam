@@ -156,6 +156,8 @@ pub type Config {
     asciinema_player_cdn_url: String,
     /// Resolved public asciinema-player stylesheet URL.
     asciinema_player_css_cdn_url: String,
+    /// Resolved public ECharts runtime asset URL.
+    echarts_cdn_url: String,
     /// Explicit grammar URLs for languages not included in the Highlight.js
     /// runtime bundle. Keys are normalized language names; values are URLs or
     /// site-relative paths to Highlight.js-compatible grammar scripts.
@@ -268,6 +270,10 @@ pub fn default() -> Config {
     asciinema_player_css_cdn_url: config_url.resolve_site_url(
       base_path,
       defaults.asciinema_player_css_url(),
+    ),
+    echarts_cdn_url: config_url.resolve_site_url(
+      base_path,
+      defaults.echarts_url(),
     ),
     syntax_highlight_grammars: dict.new(),
     sidebar_enabled: defaults.sidebar_enabled(),

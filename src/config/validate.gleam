@@ -549,6 +549,12 @@ fn validate_feature_assets(
     "asciinema_player_css_url",
     application.asciinema_player_css_cdn_url,
   ))
+  |> append_errors(validate_required_asset(
+    source_path,
+    "assets",
+    "echarts_url",
+    application.echarts_cdn_url,
+  ))
 }
 
 fn validate_required_asset(

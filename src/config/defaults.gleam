@@ -195,6 +195,14 @@ pub fn asciinema_player_css_url() -> String {
   "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css"
 }
 
+/// Default ECharts runtime asset URL.
+///
+/// Pinned jsDelivr bundle, loaded on demand only when a mounted page
+/// contains an `echarts` shortcode embed.
+pub fn echarts_url() -> String {
+  "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
+}
+
 /// Default Gleam grammar asset URL.
 ///
 /// Uses a pinned CDN release of a Highlight.js-compatible Gleam grammar.

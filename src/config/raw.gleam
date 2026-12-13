@@ -170,6 +170,7 @@ pub type RawAssets {
     hls_url: Option(String),
     asciinema_player_url: Option(String),
     asciinema_player_css_url: Option(String),
+    echarts_url: Option(String),
   )
 }
 
