@@ -30,7 +30,7 @@ jobs:
         uses: erlef/setup-beam@v1
         with:
           otp-version: "28"
-          gleam-version: "1.14.0"
+          gleam-version: "1.19.2"
           rebar3-version: "3"
 
       - name: Setup Bun
@@ -48,6 +48,9 @@ jobs:
 
       - name: Install JS dependencies
         run: bun install --frozen-lockfile
+
+      - name: Check formatting
+        run: gleam format --check
 
       - name: Type-check FFI and scripts
         run: bun run typecheck
