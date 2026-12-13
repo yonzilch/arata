@@ -47,6 +47,7 @@ flowchart TD
 - **Frontmatter / files:** tom (TOML parser), simplifile (build-time file I/O)
 - **JSON:** gleam_json
 - **Build/dev:** `bun run build` (no Erlang/OTP required); `bun run dev` (dev)
+- **FFI type checking:** TypeScript in `checkJs` mode over the JSDoc-typed `.mjs` FFI in `src/ffi/` (run `bun run typecheck`; FFI files stay plain `.mjs` — no TS compile step)
 
 ## Features
 
@@ -101,11 +102,17 @@ flowchart TD
 ## Quick start
 
 ```sh
+# Install JS dev dependencies (TypeScript checker for the FFI layer)
+bun install
+
 # Type-check and compile the project
 gleam build
 
 # Run the test suite
 gleam test
+
+# Type-check the JavaScript FFI (strict tsc over JSDoc types)
+bun run typecheck
 
 # Build a complete static site into dist/
 gleam run -m build/pipeline
