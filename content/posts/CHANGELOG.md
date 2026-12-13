@@ -21,6 +21,22 @@ For example, project-specific sections such as
 
 ---
 
+## [v1.8.3] — 2026-12-13
+
+### Added
+
+- Added the `echarts` shortcode for embedding ECharts charts from a JSON option document, e.g. `{{ echarts(src="/charts/line-chart.json", height="420px", theme="dark") }}`. Only `src` is required; `height` (a CSS length), `theme` (`light`/`dark`/`auto`, defaulting to following the site theme), `title`, and `caption` are optional and validated strictly at build time, with invalid values failing the build and naming the source file. The shortcode expands to semantic fallback markup (chart holder plus a direct option-source link), and the ECharts runtime (pinned 6.1.0 via jsDelivr by default) is loaded lazily at runtime only on pages containing an embed: the option JSON is fetched, the chart is created and resized with its container, follows site theme toggles, and is disposed on route changes.
+- Made the ECharts runtime asset configurable via `assets.echarts_url` in `content/arata.toml`, threaded through the full config pipeline (decode, resolve, validate, encode) like the existing player assets, with backward-compatible runtime decoding for older content indexes.
+
+### Fixed
+
+- Fixed echarts embeds staying empty on pages containing an element with `id="echarts"` (such as a heading): browsers expose ids as named properties on `window`, so `window.echarts` was the heading element rather than the library, and the loader mistook it for a loaded runtime. The loader now validates the callable surface (`echarts.init`) before treating the global as loaded.
+
+### Documentation
+
+- Documented the echarts shortcode in the shortcode reference (including a live vendored-example chart) and the new `[assets]` key in the configuration guide.
+
+---
 ## [v1.8.2] — 2026-12-13
 
 ### Added
