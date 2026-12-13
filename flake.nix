@@ -29,6 +29,7 @@
           packages = with pkgs; [
             bun
             gleam
+            nodejs_24
           ];
           bash.interactive = ''
             export PS1='\[\033[38;5;14m\][arata]\[\033[0m\]\$ '
