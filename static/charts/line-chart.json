@@ -1,0 +1,33 @@
+{
+  "title": {
+    "text": "Weekly visits"
+  },
+  "tooltip": {
+    "trigger": "axis"
+  },
+  "legend": {
+    "data": ["Blog", "Docs"]
+  },
+  "xAxis": {
+    "type": "category",
+    "boundaryGap": false,
+    "data": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  },
+  "yAxis": {
+    "type": "value"
+  },
+  "series": [
+    {
+      "name": "Blog",
+      "type": "line",
+      "smooth": true,
+      "data": [120, 132, 101, 134, 90, 230, 210]
+    },
+    {
+      "name": "Docs",
+      "type": "line",
+      "smooth": true,
+      "data": [220, 182, 191, 234, 290, 330, 310]
+    }
+  ]
+}

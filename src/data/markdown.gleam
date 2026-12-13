@@ -30,6 +30,7 @@ import gleam/string
 import mork
 import mork/document.{type Options, Options}
 import shortcodes/asciinema
+import shortcodes/echarts
 import shortcodes/video
 
 /// Convert a Markdown string to its final HTML: every rendered `<table>` is
@@ -44,10 +45,10 @@ pub fn to_html(markdown: String) -> String {
   |> wrap_tables
 }
 
-/// Expand `video` and `asciinema` shortcodes in Markdown before it reaches
-/// mork.
+/// Expand `video`, `asciinema`, and `echarts` shortcodes in Markdown
+/// before it reaches mork.
 ///
-/// Only these two generic shortcodes are recognized here; other `{{ ... }}`
+/// Only these generic shortcodes are recognized here; other `{{ ... }}`
 /// constructs are passed through unchanged so existing content is preserved.
 /// Fenced code blocks and inline code spans are never expanded, which keeps
 /// documentation examples literal.
@@ -220,8 +221,8 @@ fn take_backtick_run_go(text: String, run: String) -> #(String, String) {
   }
 }
 
-/// Expand `{{ video(...) }}` and `{{ asciinema(...) }}` occurrences in one
-/// code-free fragment.
+/// Expand `{{ video(...) }}`, `{{ asciinema(...) }}`, and
+/// `{{ echarts(...) }}` occurrences in one code-free fragment.
 fn expand_braces(text: String, acc: String) -> Result(String, String) {
   case string.split_once(text, "{{") {
     Error(_) -> Ok(acc <> text)
@@ -258,7 +259,15 @@ fn expand_shortcode(inner: String) -> Result(Option(String), String) {
             Ok(html) -> Ok(Some(html))
             Error(error) -> Error(asciinema.render_error(error))
           }
-        None -> Ok(None)
+        None ->
+          case call_args(inner, "echarts") {
+            Some(arg_string) ->
+              case echarts.render(arg_string) {
+                Ok(html) -> Ok(Some(html))
+                Error(error) -> Error(echarts.render_error(error))
+              }
+            None -> Ok(None)
+          }
       }
   }
 }
