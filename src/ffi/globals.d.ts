@@ -59,6 +59,20 @@ interface ArataAsciinemaPlayerModule {
   ): ArataAsciinemaPlayerInstance;
 }
 
+interface ArataEChartsInstance {
+  setOption(option: Record<string, unknown>): void;
+  resize(): void;
+  dispose(): void;
+}
+
+interface ArataEChartsModule {
+  init(
+    dom: Element,
+    theme?: string | null,
+    opts?: Record<string, unknown>,
+  ): ArataEChartsInstance;
+}
+
 interface ArataGoatCounter {
   no_onload?: boolean;
   count?: (options: { path: string }) => void;
@@ -72,6 +86,7 @@ interface Window {
   Hls?: ArataHlsCtor;
   goatcounter?: ArataGoatCounter;
   AsciinemaPlayer?: ArataAsciinemaPlayerModule;
+  echarts?: ArataEChartsModule;
 }
 
 declare var hljs: ArataHljs | undefined;

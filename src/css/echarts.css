@@ -1,0 +1,46 @@
+/* =========================================================================
+   echarts.css — echarts shortcode embeds.
+   The markup is a semantic <figure class="echarts-embed"> with an empty
+   chart holder plus a direct option-source link. Runtime enhancement
+   mounts an ECharts instance inside the holder; these rules give the
+   holder an explicit default height (overridable per embed) so layout
+   does not shift when the runtime and option document load.
+   ========================================================================= */
+
+.echarts-embed {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.25em 0;
+}
+
+.echarts-embed-player {
+    width: 100%;
+    height: 400px;
+    background: var(--bg-1);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.echarts-embed figcaption {
+    margin-top: 0.5em;
+    font-size: 0.95em;
+    color: var(--text-2);
+    text-align: center;
+    text-wrap: pretty;
+}
+
+.echarts-embed-title {
+    font-weight: 700;
+    color: var(--text-0);
+}
+
+.echarts-embed-source {
+    margin-top: 0.25em;
+    font-size: 0.875em;
+    text-align: center;
+}
+
+.echarts-embed-source a {
+    color: var(--primary-color);
+}
