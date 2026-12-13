@@ -59,7 +59,7 @@ flowchart TD
 - **Table of contents** with scroll-driven `IntersectionObserver` highlighting
 - **Floating ToC + Tags button** visible on **all screen sizes** — opens an overlay with the ToC tree and a Tags list for quick navigation
 - **Fancy code blocks** with copy button + language label
-- **3 shortcodes**: `note`, `character`, `image`
+- **Video shortcode** — `{{ video(...) }}` is expanded at build time; `note`, `character`, and `image` are Gleam view helpers in `src/shortcodes/` (not Markdown-expanded)
 - **MathJax Rendering** toggle with `mathjax`
 - **Mermaid diagrams** — use native Markdown fenced code blocks with `mermaid` language for client-side rendering
 - **Post cards** — each post on `/posts` is wrapped in a bordered card with a hover effect, with clickable tag pills between the title and content
@@ -78,7 +78,7 @@ flowchart TD
 
 - **aratafetch** — optional neofetch-style ASCII site summary showing site title, published post count, total word count, unique tag count, friend link count, project count, and optional maintenance string
 
-- **Theme-Aware Accent Color** — switch by one botton between light <img src="https://placehold.co/15x15/5f7eea/5f7eea.png" width="15" height="15" alt="#5f7eea"> `#5f7eea` (Cornflower Blue) and dark <img src="https://placehold.co/15x15/2f4fa3/2f4fa3.png" width="15" height="15" alt="#2f4fa3"> `#2f4fa3` (Royal Azure).
+- **Theme-Aware Accent Color** — switch by one botton between light <img src="https://placehold.co/15x15/2f4fa3/2f4fa3.png" width="15" height="15" alt="#2f4fa3"> `#2f4fa3` (Royal Azure) and dark <img src="https://placehold.co/15x15/5f7eea/5f7eea.png" width="15" height="15" alt="#5f7eea"> `#5f7eea` (Cornflower Blue).
 
 ### Dependencies
 
@@ -87,16 +87,16 @@ flowchart TD
 
 | Package            | Version constraint      | Purpose                          |
 | ------------------ | ----------------------- | -------------------------------- |
-| `gleam_stdlib`     | `>= 0.44.0 and < 2.0.0` | stdlib                           |
+| `gleam_stdlib`     | `>= 1.0.0 and < 2.0.0`  | stdlib                           |
 | `lustre`           | `>= 5.7.0 and < 6.0.0`  | UI framework (Elm Architecture)  |
 | `modem`            | `>= 2.1.3 and < 3.0.0`  | client-side routing              |
 | `gleam_json`       | `>= 3.1.0 and < 4.0.0`  | JSON encode/decode               |
-| `simplifile`       | `>= 2.4.0 and < 3.0.0`  | build-time file I/O              |
+| `simplifile`       | `>= 2.5.0 and < 3.0.0`  | build-time file I/O              |
 | `mork`             | `>= 1.12.1 and < 2.0.0` | CommonMark + GFM markdown parser |
 | `mork_to_lustre`   | `>= 1.0.0 and < 2.0.0`  | mork → Lustre element bridge     |
 | `tom`              | `>= 2.1.0 and < 3.0.0`  | TOML frontmatter parser          |
 | `rsvp`             | `>= 2.0.0 and < 3.0.0`  | HTTP (content index fetch)       |
-| `gleeunit` _(dev)_ | `>= 1.0.0 and < 2.0.0`  | unit tests                       |
+| `gleeunit` _(dev)_ | `>= 1.11.0 and < 2.0.0` | unit tests                       |
 
 ## Quick start
 
@@ -119,7 +119,7 @@ http://localhost:3333/
 
 ```
 
-The build pipeline is self-contained: it reads the `.md` files under `content/`, parses the TOML frontmatter with `tom`, renders the Markdown bodies with `mork`, serializes everything to `dist/content_index.json` and `dist/search_index.json`, emits feeds, sitemap, `robots.txt`, and `llms.txt`, writes `index.html` and `404.html` with inline CSS, copies `static/` to `dist/`, and bundles the SPA into `dist/app.mjs` via `bun run build`.
+The build pipeline is self-contained: it reads the `.md` files under `content/`, parses the TOML frontmatter with `tom`, renders the Markdown bodies with `mork`, serializes everything to `dist/content_index.json`, emits feeds, sitemap, `robots.txt`, and `llms.txt`, writes `index.html` and `404.html` with inline CSS, copies `static/` to `dist/`, and bundles the SPA into `dist/app.mjs` via `bun run build`.
 
 At runtime, the SPA fetches `/content_index.json` once on boot (`rsvp`), decodes it with `gleam/dynamic/decode`, and hands the typed content tree to the Lustre view layer. The browser never touches the file system.
 
@@ -129,7 +129,7 @@ At runtime, the SPA fetches `/content_index.json` once on boot (`rsvp`), decodes
 arata/
 ├── content/                   # file-based content (authored Markdown)
 │   ├── posts/*.md             # blog posts
-│   │   ├── CHANGEGLOG.md      # CHANGELOG of Arata project (Only in demo site)
+│   │   ├── CHANGELOG.md       # CHANGELOG of Arata project (Only in demo site)
 │   │   ├── ROADMAP.md         # v1.0.0 ROADMAP of Arata project (Future plans not included)
 │   │   └── ...                # Other demo site content (markdown-test.md, deployment.md etc.)
 │   ├── pages/*.md             # standalone pages (incl. home.md, about.md)
@@ -160,7 +160,12 @@ arata/
 │   │   ├── loader.gleam       # build-time .md reader (simplifile + tom + mork)
 │   │   └── runtime.gleam      # browser-side content_index.json fetch (rsvp)
 │   │── css/                   # CSS modules (bundled by Bun, inlined into the HTML shell)
-│   │   ├── base.css           # theme vars, html/body, headings, links
+│   │   ├── fonts.css          # bundled font faces
+│   │   ├── theme.css          # theme vars, html/body, headings, links
+│   │   ├── globals.css        # document defaults, responsive root scaling
+│   │   ├── typography.css     # headings, links, selection, MathJax overflow
+│   │   ├── home.css           # homepage latest-post styles
+│   │   ├── aratafetch.css     # homepage neofetch-style summary
 │   │   ├── layout.css         # .arata-shell, .content, nav, .logo
 │   │   ├── components.css     # .page-header, .post-list, tags, icon buttons, sidebar post tags
 │   │   ├── pagination.css     # pagination links and page-jump input
@@ -171,7 +176,7 @@ arata/
 │   │   ├── toc.css            # table of contents
 │   │   ├── syntax.css         # giallo light/dark syntax highlighting
 │   │   ├── lightbox.css       # Markdown image lightbox overlay
-│   │   ├── aratafetch.css     # homepage neofetch-style summary
+│   │   ├── video.css          # video shortcode / player
 │   │   └── accessibility.css  # :focus-visible outlines + .skip-link
 │   ├── data/                  # content models + shared metadata types
 │   │   ├── site.gleam         # SiteMeta, Analytics, CommentsConfig types
@@ -182,7 +187,7 @@ arata/
 │   │   └── markdown.gleam     # mork -> HTML wrapper with extension options
 │   ├── effect/                # managed side effects (FFI)
 │   ├── ffi/                   # JavaScript FFI
-│   │── shortcodes/            # note, character, image
+│   │── shortcodes/            # video (Markdown-expanded); note, character, image view helpers
 │   ├── view/                  # page + component views
 │   │   ├── aratafetch.gleam   # homepage ASCII summary component
 │   └── └── ...                # remaining view components
@@ -296,7 +301,7 @@ Here is a brief overview of the configuration sections in `content/arata.toml`:
 - **`[[menu]]`** — Navigation items rendered in the declared order. Internal URLs must be root-relative.
 - **`[[socials]]`** — Social links rendered in the header. `icon` maps to an SVG filename under `static/icons/social/`.
 - **`[features]`** — Toggles for various runtime and build features:
-  - `rss`: Generate `atom.xml` and `rss.xml` and add the managed RSS social link.
+  - `rss`: Generate `atom.xml`/`rss.xml` (plus `atom.xsl`/`rss.xsl`) in `full`/`summary` mode and add the managed RSS social link; `disabled` emits no feed files.
   - `search` (bool): Enable the in-page search modal and `Cmd/Ctrl+K` shortcut.
   - `navbar_fixed` (bool): Keep the navigation bar pinned while scrolling.
   - `mathjax` (bool): Enable MathJax rendering on post pages containing likely TeX delimiters.
@@ -311,7 +316,7 @@ Here is a brief overview of the configuration sections in `content/arata.toml`:
 - **`[posts]`** — `per_page` (int): Number of posts rendered per page on the paginated posts index (1–1000, default 10).
 - **`[aratafetch]`** — `maintained_for` (string): Optional display value for the `maintained` row.
 - **`[fonts]`** — CSS `font-family` declarations for `text`, `header`, and `code`.
-- **`[assets]`** — Runtime asset URLs for `mathjax_url`, `mermaid_url`, and `syntax_highlight_url`. A URL is required when its corresponding feature is enabled.
+- **`[assets]`** — Runtime asset URLs for `mathjax_url`, `mermaid_url`, `syntax_highlight_url`, `artplayer_url`, and `hls_url`. A URL is required when its corresponding feature is enabled.
 - **`[syntax_highlight_grammars]`**: Optional language-to-URL mapping for Highlight.js grammars not included in the runtime bundle. Keys are language names; values are URLs or site-relative paths. `Gleam` is pre-configured and loaded on demand.
 - **`[analytics]`** — Analytics provider configuration. Supported providers: `disabled`, `goatcounter`, `umami`, `liwan`. Provider-specific values belong in this table. (Google Analytics is intentionally not supported).
 - **`[comments]`** — Comments provider configuration. Supported providers: `disabled`, `giscus`, `utterances`. Provider-specific values belong in this table.
@@ -321,7 +326,7 @@ See [configuration.md](content/posts/configuration.md) for the full configuratio
 
 ## CSS
 
-Arata keeps its source CSS split into 17 modules under `src/css/`:
+Arata keeps its source CSS split into 18 modules under `src/css/`:
 
 ```txt
 fonts.css
@@ -329,6 +334,7 @@ theme.css
 globals.css
 typography.css
 home.css
+aratafetch.css
 layout.css
 components.css
 pagination.css
@@ -339,7 +345,7 @@ search.css
 toc.css
 syntax.css
 lightbox.css
-aratafetch.css
+video.css
 accessibility.css
 ```
 
@@ -357,6 +363,7 @@ theme
 globals
 typography
 home
+aratafetch
 layout
 components
 pagination
@@ -367,7 +374,7 @@ search
 toc
 syntax
 lightbox
-aratafetch
+video
 accessibility
 ```
 
@@ -393,9 +400,10 @@ dist/
 ├── 404.html                # identical SPA shell — served on deep links
 ├── app.mjs                 # bundled Lustre SPA
 ├── content_index.json      # content manifest fetched by the SPA
-├── search_index.json       # search corpus
 ├── atom.xml                # Atom feed (when rss is enabled)
 ├── rss.xml                 # RSS 2.0 feed (when rss is enabled)
+├── atom.xsl                # Atom feed stylesheet (when rss is enabled)
+├── rss.xsl                 # RSS feed stylesheet (when rss is enabled)
 ├── sitemap.xml             # sitemap
 ├── robots.txt              # crawler policy with Sitemap directive
 ├── llms.txt                # Markdown site map for LLM/agent consumers
@@ -405,7 +413,7 @@ dist/
 └── images/
 ```
 
-`atom.xml` and `rss.xml` are only emitted when RSS is enabled.
+`atom.xml`, `rss.xml`, and their `.xsl` stylesheets are only emitted when RSS is enabled.
 
 `sitemap.xml`, `robots.txt`, and `llms.txt` are emitted independently of RSS.
 

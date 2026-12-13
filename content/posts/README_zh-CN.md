@@ -66,7 +66,7 @@ flowchart TD
 - **目录** —— 基于滚动位置的 `IntersectionObserver` 高亮
 - **悬浮式目录 + 标签按钮**，在**所有屏幕尺寸**下均可见 —— 打开一个包含目录树和标签列表的浮层，方便快速导航
 - **精美代码块**，带有复制按钮和语言标签
-- **4 种短代码**：`note`、`character`、`image`
+- **视频短代码** —— `{{ video(...) }}` 在构建时展开；`note`、`character`、`image` 是 `src/shortcodes/` 中的 Gleam 视图辅助函数（不经 Markdown 展开）
 - **MathJax 渲染**开关，通过 `mathjax` 控制
 - **Mermaid 图表** — 使用原生 Markdown 带围栏的代码块，并采用 `mermaid` 语言进行客户端渲染
 - **文章卡片** —— `/posts` 页面上每篇文章都包裹在带悬浮效果的边框卡片中，标题与正文之间是可点击的标签胶囊
@@ -85,7 +85,7 @@ flowchart TD
 
 - **aratafetch** —— 可选的 neofetch 风格 ASCII 站点摘要，展示站点标题、已发布文章数、总字数、唯一标签数、友链数、项目数，以及可选的维护状态说明文字
 
-- **主题感知的强调色** —— 一键切换浅色 <img src="https://placehold.co/15x15/5f7eea/5f7eea.png" width="15" height="15" alt="#5f7eea"> `#5f7eea`（矢车菊蓝）与深色 <img src="https://placehold.co/15x15/2f4fa3/2f4fa3.png" width="15" height="15" alt="#2f4fa3"> `#2f4fa3`（皇家蔚蓝）
+- **主题感知的强调色** —— 一键切换浅色 <img src="https://placehold.co/15x15/2f4fa3/2f4fa3.png" width="15" height="15" alt="#2f4fa3"> `#2f4fa3`（皇家蔚蓝）与深色 <img src="https://placehold.co/15x15/5f7eea/5f7eea.png" width="15" height="15" alt="#5f7eea"> `#5f7eea`（矢车菊蓝）
 
 ### 依赖项
 
@@ -94,16 +94,16 @@ flowchart TD
 
 | 包名                      | 版本约束                | 用途                             |
 | ------------------------- | ----------------------- | -------------------------------- |
-| `gleam_stdlib`            | `>= 0.44.0 and < 2.0.0` | 标准库                           |
+| `gleam_stdlib`            | `>= 1.0.0 and < 2.0.0` | 标准库                           |
 | `lustre`                  | `>= 5.7.0 and < 6.0.0`  | UI 框架（Elm 架构）              |
 | `modem`                   | `>= 2.1.3 and < 3.0.0`  | 客户端路由                       |
 | `gleam_json`              | `>= 3.1.0 and < 4.0.0`  | JSON 编解码                      |
-| `simplifile`              | `>= 2.4.0 and < 3.0.0`  | 构建时文件 I/O                   |
+| `simplifile`              | `>= 2.5.0 and < 3.0.0`  | 构建时文件 I/O                   |
 | `mork`                    | `>= 1.12.1 and < 2.0.0` | CommonMark + GFM Markdown 解析器 |
 | `mork_to_lustre`          | `>= 1.0.0 and < 2.0.0`  | mork → Lustre 元素桥接           |
 | `tom`                     | `>= 2.1.0 and < 3.0.0`  | TOML frontmatter 解析器          |
 | `rsvp`                    | `>= 2.0.0 and < 3.0.0`  | HTTP（内容索引获取）             |
-| `gleeunit` _（开发依赖）_ | `>= 1.0.0 and < 2.0.0`  | 单元测试                         |
+| `gleeunit` _（开发依赖）_ | `>= 1.11.0 and < 2.0.0` | 单元测试                         |
 
 ## 快速开始
 
@@ -126,7 +126,7 @@ http://localhost:3333/
 
 ```
 
-构建流水线是自包含的：它读取 `content/` 目录下的 `.md` 文件，使用 `tom` 解析 TOML frontmatter，使用 `mork` 渲染 Markdown 正文，将所有内容序列化为 `dist/content_index.json` 和 `dist/search_index.json`，生成订阅源、站点地图、`robots.txt` 以及 `llms.txt`，写入带有内联 CSS 的 `index.html` 和 `404.html`，将 `static/` 复制到 `dist/`，并通过 `bun run build` 将 SPA 打包为 `dist/app.mjs`。
+构建流水线是自包含的：它读取 `content/` 目录下的 `.md` 文件，使用 `tom` 解析 TOML frontmatter，使用 `mork` 渲染 Markdown 正文，将所有内容序列化为 `dist/content_index.json`，生成订阅源、站点地图、`robots.txt` 以及 `llms.txt`，写入带有内联 CSS 的 `index.html` 和 `404.html`，将 `static/` 复制到 `dist/`，并通过 `bun run build` 将 SPA 打包为 `dist/app.mjs`。
 
 在运行时，SPA 在启动时（通过 `rsvp`）一次性获取 `/content_index.json`，使用 `gleam/dynamic/decode` 解码，并将类型化的内容树交给 Lustre 视图层。浏览器完全不需要接触文件系统。
 
@@ -136,7 +136,7 @@ http://localhost:3333/
 arata/
 ├── content/                   # 基于文件的内容（作者编写的 Markdown）
 │   ├── posts/*.md             # 博客文章
-│   │   ├── CHANGEGLOG.md      # Arata 项目的 CHANGELOG（仅出现在演示站点中）
+│   │   ├── CHANGELOG.md      # Arata 项目的 CHANGELOG（仅出现在演示站点中）
 │   │   ├── ROADMAP.md         # Arata 项目 v1.0.0 的 ROADMAP（不包含未来计划）
 │   │   └── ...                # 其他演示站点内容（markdown-test.md、deployment.md 等）
 │   ├── pages/*.md             # 独立页面（包括 home.md、about.md）
@@ -166,8 +166,13 @@ arata/
 │   ├── content/
 │   │   ├── loader.gleam       # 构建时的 .md 文件读取器（simplifile + tom + mork）
 │   │   └── runtime.gleam      # 浏览器端 content_index.json 获取逻辑（rsvp）
-│   │── css/                   # 13 个 CSS 模块（构建时内联到 HTML 外壳中）
-│   │   ├── base.css           # 主题变量、html/body、标题、链接
+│   │── css/                   # 18 个 CSS 模块（由 Bun 打包并内联到 HTML 外壳中）
+│   │   ├── fonts.css          # 内嵌字体声明
+│   │   ├── theme.css          # 主题变量、html/body、标题、链接
+│   │   ├── globals.css        # 文档级默认值、响应式根缩放
+│   │   ├── typography.css     # 标题、链接、选中态、MathJax 溢出
+│   │   ├── home.css           # 首页最新文章样式
+│   │   ├── aratafetch.css     # 首页 neofetch 风格摘要
 │   │   ├── layout.css         # .arata-shell、.content、导航、.logo
 │   │   ├── components.css     # .page-header、.post-list、标签、图标按钮、侧边栏文章标签
 │   │   ├── pagination.css     # 分页链接与页码跳转输入框
@@ -178,7 +183,7 @@ arata/
 │   │   ├── toc.css            # 目录
 │   │   ├── syntax.css         # giallo 浅色/深色语法高亮
 │   │   ├── lightbox.css       # Markdown 图片灯箱浮层
-│   │   ├── aratafetch.css     # 首页 neofetch 风格摘要
+│   │   ├── video.css          # 视频短代码 / 播放器
 │   │   └── accessibility.css  # :focus-visible 轮廓样式 + .skip-link
 │   ├── data/                  # 内容模型 + 共享元数据类型
 │   │   ├── site.gleam         # SiteMeta、Analytics、CommentsConfig 类型
@@ -189,7 +194,7 @@ arata/
 │   │   └── markdown.gleam     # mork -> HTML 包装器，附带扩展选项
 │   ├── effect/                # 受控的副作用（FFI）
 │   ├── ffi/                   # JavaScript FFI
-│   │── shortcodes/            # note、character、image
+│   │── shortcodes/            # video（经 Markdown 展开）；note、character、image 视图辅助函数
 │   ├── view/                  # 页面与组件视图
 │   │   ├── aratafetch.gleam   # 首页 ASCII 摘要组件
 │   └── └── ...                # 其余视图组件
@@ -303,7 +308,7 @@ SPA 运行时和构建流水线都从此处读取配置，因此标题、描述�
 - **`[[menu]]`** —— 按声明顺序渲染的导航项。内部 URL 必须是根相对路径。
 - **`[[socials]]`** —— 在页头渲染的社交链接。`icon` 对应 `static/icons/social/` 下的 SVG 文件名。
 - **`[features]`** —— 各种运行时与构建功能的开关：
-  - `rss`： 生成 `atom.xml` 和 `rss.xml` 并添加托管的 RSS 社交链接。
+  - `rss`： 在 `full`/`summary` 模式下生成 `atom.xml`/`rss.xml`（及 `atom.xsl`/`rss.xsl`）并添加托管的 RSS 社交链接；`disabled` 则不生成任何订阅文件。
   - `search` (bool)： 启用页面内搜索弹窗及 `Cmd/Ctrl+K` 快捷键。
   - `navbar_fixed` (bool)： 滚动时保持导航栏固定。
   - `mathjax` (bool)： 在包含可能 TeX 定界符的文章页启用 MathJax 渲染。
@@ -317,17 +322,17 @@ SPA 运行时和构建流水线都从此处读取配置，因此标题、描述�
 - **`[latest_posts]`** —— `count` (int)： 首页最新文章部分展示的最大已发布文章数。
 - **`[aratafetch]`** —— `maintained_for` (string)： `maintained` 行的可选显示值。
 - **`[fonts]`** —— `text`、`header` 和 `code` 的 CSS `font-family` 声明。
-- **`[assets]`** —— `mathjax_url`、`mermaid_url` 和 `syntax_highlight_url` 的运行时资源 URL。当其对应功能启用时，必须提供 URL。
+- **`[assets]`** —— `mathjax_url`、`mermaid_url`、`syntax_highlight_url`、`artplayer_url` 和 `hls_url` 的运行时资源 URL。当其对应功能启用时，必须提供 URL。
 - **`[syntax_highlight_grammars]`**: 可选的 Highlight.js 语言语法映射配置，用于注册运行时默认包中未包含的语言。键为语言名称，值为对应语法文件的 URL 或站点内路径。`Gleam`已预先配置，并会在首次使用时按需加载。
 - **`[analytics]`** —— 统计分析提供方配置。支持的提供方：`disabled`、`goatcounter`、`umami`、`liwan`。特定于提供方的值应放在此表中。（有意不支持 Google Analytics）。
 - **`[comments]`** —— 评论提供方配置。支持的提供方：`disabled`、`giscus`、`utterances`。特定于提供方的值应放在此表中。
 - **强调色/主色** —— 编辑 `src/css/theme.css` 中的 `--primary-color` 即可修改强调色表面。Arata 在 `:root` 与 `:root.dark` 中分别定义了浅色与深色的强调色值，以获得更好的主题对比度。
 
-完整的配置指南请参见 [configuration.md](configuration)。
+完整的配置指南请参见 [configuration.md](configuration.md)。
 
 ## CSS
 
-Arata 将源 CSS 拆分为 `src/css/` 目录下的 17 个模块：
+Arata 将源 CSS 拆分为 `src/css/` 目录下的 18 个模块：
 
 ```txt
 fonts.css
@@ -335,6 +340,7 @@ theme.css
 globals.css
 typography.css
 home.css
+aratafetch.css
 layout.css
 components.css
 pagination.css
@@ -345,7 +351,7 @@ search.css
 toc.css
 syntax.css
 lightbox.css
-aratafetch.css
+video.css
 accessibility.css
 ```
 
@@ -364,6 +370,7 @@ theme
 globals
 typography
 home
+aratafetch
 layout
 components
 pagination
@@ -374,7 +381,7 @@ search
 toc
 syntax
 lightbox
-aratafetch
+video
 accessibility
 ```
 
@@ -400,19 +407,20 @@ dist/
 ├── 404.html                # 相同的 SPA 外壳 —— 用于处理深层链接
 ├── app.mjs                 # 打包后的 Lustre SPA
 ├── content_index.json      # SPA 获取的内容清单
-├── search_index.json       # 搜索语料库
 ├── atom.xml                # Atom 订阅源（当启用 rss 时）
 ├── rss.xml                 # RSS 2.0 订阅源（当启用 rss 时）
+├── atom.xsl                # Atom 订阅源样式表（当启用 rss 时）
+├── rss.xsl                 # RSS 订阅源样式表（当启用 rss 时）
 ├── sitemap.xml             # 站点地图
 ├── robots.txt              # 带有 Sitemap 指令的爬虫策略
 ├── llms.txt                # 供 LLM/智能体使用的 Markdown 站点地图
-├── css/                    # 用于检查/调试的已复制 CSS 模块
+├── css/arata.css           # Bun 打包压缩后的样式表（同样内联进 HTML 外壳）
 ├── fonts/
 ├── icons/
 └── images/
 ```
 
-`atom.xml` 与 `rss.xml` 仅在启用 RSS 时才会生成。
+`atom.xml`、`rss.xml` 及其 `.xsl` 样式表仅在启用 RSS 时才会生成。
 
 `sitemap.xml`、`robots.txt` 以及 `llms.txt` 的生成与 RSS 是否启用无关。
 
@@ -436,7 +444,7 @@ http://localhost:3333/
 
 使用任意静态文件托管服务提供 `dist/` 目录（Cloudflare Pages、Deno Deploy、Netlify、Vercel 等均可）
 
-完整的部署指南请参见 [deployment.md](deployment)。
+完整的部署指南请参见 [deployment.md](deployment.md)。
 
 ## 测试
 
@@ -452,9 +460,9 @@ gleam test
 
 Arata 以 Gleam/Lustre SPA 的形式，复刻了 [apollo](https://github.com/not-matthias/apollo) 这个 Zola 主题的设计与功能集。
 
-从 apollo 的模板与 SCSS 到 Lustre 视图与纯 CSS 的完整映射关系，请参见 [ROADMAP.md](ROADMAP)。
+从 apollo 的模板与 SCSS 到 Lustre 视图与纯 CSS 的完整映射关系，请参见 [ROADMAP.md](ROADMAP.md)。
 
-顺便一提，你可以在 [CHANGELOG.md](CHANGELOG) 中追踪最新的版本变更。
+顺便一提，你可以在 [CHANGELOG.md](CHANGELOG.md) 中追踪最新的版本变更。
 
 ## 许可协议
 
