@@ -505,3 +505,6 @@ process.on("SIGINT", () => {
   if (watchTimer) clearTimeout(watchTimer);
   process.exit(0);
 });
+
+// Mark this file as a module so top-level `await` type-checks under `tsc`.
+export {};

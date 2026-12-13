@@ -2,12 +2,17 @@
   "type": "module",
   "scripts": {
     "build": "gleam run -m build/pipeline",
-    "check": "gleam check && gleam test",
+    "check": "gleam check && gleam test && bun run typecheck",
     "clean": "rm -rf dist build",
     "dev": "bun run scripts/dev.ts",
     "preview": "bun run clean && bun run rebuild && bun run serve",
     "rebuild": "rm -rf dist && bun run build",
     "serve": "bunx serve dist -l 3333",
-    "test": "gleam test"
+    "test": "gleam test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
   }
 }
