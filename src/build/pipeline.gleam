@@ -81,6 +81,7 @@ const css_modules = [
   "src/css/syntax.css",
   "src/css/lightbox.css",
   "src/css/video.css",
+  "src/css/asciinema.css",
   "src/css/accessibility.css",
 ]
 

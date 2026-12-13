@@ -47,6 +47,18 @@ interface ArataHlsInstance {
 
 type ArataHlsCtor = new () => ArataHlsInstance;
 
+interface ArataAsciinemaPlayerInstance {
+  dispose(): void;
+}
+
+interface ArataAsciinemaPlayerModule {
+  create(
+    src: string,
+    container: Element,
+    opts?: Record<string, unknown>,
+  ): ArataAsciinemaPlayerInstance;
+}
+
 interface ArataGoatCounter {
   no_onload?: boolean;
   count?: (options: { path: string }) => void;
@@ -59,6 +71,7 @@ interface Window {
   Artplayer?: ArataArtPlayerCtor;
   Hls?: ArataHlsCtor;
   goatcounter?: ArataGoatCounter;
+  AsciinemaPlayer?: ArataAsciinemaPlayerModule;
 }
 
 declare var hljs: ArataHljs | undefined;

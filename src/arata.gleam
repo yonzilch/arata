@@ -26,6 +26,7 @@ import data/project.{type Project}
 import data/search.{type SearchResult}
 import data/site.{type SiteMeta, SiteMeta}
 import effect/analytics as analytics_effect
+import effect/asciinema as asciinema_effect
 import effect/codeblock as codeblock_effect
 import effect/fragment as fragment_effect
 import effect/lightbox as lightbox_effect
@@ -235,6 +236,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
         new_model,
         effect.batch([
           effect.map(video_effect.cleanup(), fn(_) { NoOp }),
+          effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
           route_effects,
           lightbox_scroll_lock(False),
         ]),
@@ -429,6 +431,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
         effect.batch([
           modem.push(route.href_url(target_route), option.None, option.None),
           effect.map(video_effect.cleanup(), fn(_) { NoOp }),
+          effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
           configured_post_effects(new_model),
           lightbox_scroll_lock(False),
         ]),
@@ -480,6 +483,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
             effect.batch([
               modem.push(route.href_url(target_route), option.None, option.None),
               effect.map(video_effect.cleanup(), fn(_) { NoOp }),
+              effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
               configured_post_effects(new_model),
               lightbox_scroll_lock(False),
             ]),
@@ -603,6 +607,8 @@ fn configured_post_effects(model: Model) -> effect.Effect(Msg) {
     model.config.syntax_highlight_cdn_url,
     model.config.artplayer_cdn_url,
     model.config.hls_cdn_url,
+    model.config.asciinema_player_cdn_url,
+    model.config.asciinema_player_css_cdn_url,
     grammar_list,
   )
 }
@@ -653,6 +659,8 @@ fn post_effects_for(
   syntax_highlight_cdn_url: String,
   artplayer_cdn_url: String,
   hls_cdn_url: String,
+  asciinema_player_cdn_url: String,
+  asciinema_player_css_cdn_url: String,
   grammar_list: List(#(String, String)),
 ) -> effect.Effect(Msg) {
   // Every route that renders a Markdown body (posts, the homepage, and
@@ -695,6 +703,13 @@ fn post_effects_for(
         effect.map(video_effect.enhance(artplayer_cdn_url, hls_cdn_url), fn(_) {
           NoOp
         }),
+        effect.map(
+          asciinema_effect.enhance(
+            asciinema_player_cdn_url,
+            asciinema_player_css_cdn_url,
+          ),
+          fn(_) { NoOp },
+        ),
         mathjax_effect,
         mermaid_effect,
       ])
@@ -827,6 +842,7 @@ fn handle_search_key(
             effect.batch([
               modem.push(route.href_url(target_route), option.None, option.None),
               effect.map(video_effect.cleanup(), fn(_) { NoOp }),
+              effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
               configured_post_effects(new_model),
               lightbox_scroll_lock(False),
             ]),
