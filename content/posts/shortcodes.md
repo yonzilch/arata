@@ -1,13 +1,13 @@
 +++
 title = "Shortcode Reference"
 date = "2026-06-22"
-description = "Reference for the note, character, image, video, and asciinema shortcodes available in arata posts."
+description = "Reference for the note, character, image, video, asciinema, and echarts shortcodes available in arata posts."
 tags = ["docs", "shortcodes"]
 +++
 
 # Shortcode Reference
 
-Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video` and `asciinema` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video` and `asciinema` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` and expanded at build time.
+Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video`, `asciinema`, and `echarts` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video`, `asciinema`, and `echarts` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` / `{{ echarts(...) }}` and expanded at build time.
 
 Mermaid diagrams are no longer implemented as a shortcode. Use native Markdown fenced code blocks instead:
 
@@ -202,3 +202,43 @@ Validation is strict: a missing `src`, an unknown parameter, an invalid boolean 
 - If the player assets or the recording cannot be loaded, the direct recording-source link remains available; enhancement failure never removes that baseline.
 - The recording host must serve the `.cast` file with CORS headers when it is on another origin. asciinema.org and self-hosted asciinema servers already do; files vendored under `static/` are same-origin. Build-time validation checks syntax and protocols only; it cannot verify that a remote recording is reachable or CORS-compatible.
 - Live terminal streams are not covered by this shortcode; use the asciinema server embed snippet or a direct iframe for streams (see the [asciinema embedding documentation](https://docs.asciinema.org/manual/server/embedding/)).
+
+## echarts
+
+A declarative [ECharts](https://echarts.apache.org/) chart embed. The chart option is a JSON document loaded from `src` at runtime; chart configuration itself (series, axes, tooltip, ...) lives in that JSON file, not in the shortcode. Only `src` is required; everything else is optional.
+
+Minimal example (only `src`):
+
+```markdown
+{{ echarts(src="/charts/line-chart.json") }}
+```
+
+With height, theme, title, and caption:
+
+```markdown
+{{ echarts(src="/charts/line-chart.json", height="420px", theme="dark", title="Weekly visits", caption="Traffic by week.") }}
+```
+
+Live example — the option JSON below is vendored with this site under `static/charts/`:
+
+{{ echarts(src="/charts/line-chart.json", height="360px", title="Weekly visits", caption="Sample chart vendored under static/charts/.") }}
+
+**Parameters:**
+
+| Param     | Type   | Required | Default | Description                                                                |
+| --------- | ------ | -------- | ------- | -------------------------------------------------------------------------- |
+| `src`     | String | Yes      | —       | ECharts option JSON URL or root-relative asset path. `http`/`https` URLs and root-relative/relative paths are accepted; unsafe protocols are rejected. |
+| `height`  | String | No       | `400px` (CSS) | Chart height as a CSS length with a `px`, `rem`, `em`, `vh`, or `svh` unit (e.g. `"420px"`). |
+| `theme`   | String | No       | `auto`  | Chart theme: `light`, `dark`, or `auto`. `auto` (and an omitted theme) follows the site light/dark mode and is re-applied when the theme toggles. |
+| `title`   | String | No       | —       | Caption title rendered with the figure.                                    |
+| `caption` | String | No       | —       | Caption text rendered with the figure.                                     |
+
+Validation is strict: a missing `src`, an unknown parameter, an invalid `height` or `theme` value, and an unsafe source protocol each fail the build with a clear error naming the source file. Values may be double-quoted, single-quoted, or bare.
+
+### Playback behavior
+
+- The shortcode renders a semantic `<figure>` with an empty chart holder and a direct option-source link. The ECharts runtime is loaded on demand only when a mounted page actually contains an echarts embed, and its URL is configurable via `echarts_url` in `[assets]` (see the configuration guide). Pages without embeds never load it.
+- At enhancement time the option JSON is fetched from `src` and passed to `echarts.init(...).setOption(...)`. Charts resize automatically with their container, are disposed when the SPA navigates away, and `auto`-themed charts are re-created when the site theme toggles.
+- If the runtime, the option fetch, or the JSON itself fails, the direct option-source link remains available; enhancement failure never removes that baseline. Build-time validation checks the shortcode syntax and protocols only; it cannot verify that a remote JSON document exists, is valid ECharts option JSON, or is CORS-compatible.
+- A cross-origin `src` needs CORS headers from the JSON host. Vendoring the JSON under `static/` (as in the live example) is same-origin and works on any deployment, including subdirectory ones.
+- The generated content always includes a direct source link (`Chart source (JSON)`), so the underlying option document stays inspectable even when enhancement is unavailable.

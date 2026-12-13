@@ -686,6 +686,7 @@ artplayer_url = "https://cdn.jsdelivr.net/npm/artplayer@5.4.0/dist/artplayer.js"
 hls_url = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"
 asciinema_player_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"
 asciinema_player_css_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css"
+echarts_url = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 ```
 
 A URL is required whenever its corresponding `[features]` toggle is enabled.
@@ -704,6 +705,7 @@ true`. Should point to a pinned, browser-compatible Highlight.js bundle.
 - `hls_url` — HLS provider loaded on demand only for HLS sources that need it (no native playback). Pages without videos never load either player asset.
 - `asciinema_player_url` — terminal recording player loaded on demand only when a mounted page contains an `asciinema` shortcode embed. Replace with another CDN or a vendored asset if you need to avoid jsDelivr.
 - `asciinema_player_css_url` — stylesheet for the asciinema player, loaded together with `asciinema_player_url`. Pages without asciinema embeds never load either asset.
+- `echarts_url` — chart runtime loaded on demand only when a mounted page contains an `echarts` shortcode embed. Replace with another CDN or a vendored asset if you need to avoid jsDelivr; pages without charts never load it.
 
 ### `[syntax_highlight_grammars]`
 
