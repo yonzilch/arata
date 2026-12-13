@@ -1,13 +1,13 @@
 +++
 title = "Shortcode Reference"
 date = "2026-06-22"
-description = "Reference for the note, character, image, and video shortcodes available in arata posts."
+description = "Reference for the note, character, image, video, and asciinema shortcodes available in arata posts."
 tags = ["docs", "shortcodes"]
 +++
 
 # Shortcode Reference
 
-Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video` shortcode for declarative video embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video` is written directly in Markdown as `{{ video(...) }}` and expanded at build time.
+Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video` and `asciinema` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video` and `asciinema` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` and expanded at build time.
 
 Mermaid diagrams are no longer implemented as a shortcode. Use native Markdown fenced code blocks instead:
 
@@ -147,3 +147,58 @@ Validation is strict: a missing `src`, an unknown parameter, an invalid boolean 
 
 - The generated content always includes a direct source link (`Video source`) plus an in-video fallback link. If the runtime player or an optional media provider cannot be initialized, the native video element and the direct source link remain available — enhancement failure never removes the baseline.
 - HLS manifests, segments, subtitles, and encryption keys may require compatible CORS headers on the media host. Build-time validation checks syntax and protocols only; it cannot verify that a remote manifest, segment, subtitle, or key is reachable, CORS-compatible, or codec-supported. An `autoplay=true` and `muted=false` combination may also be blocked by the browser policy.
+
+## asciinema
+
+A declarative terminal-recording embed powered by [asciinema player](https://docs.asciinema.org/manual/player/quick-start/). Only `src` is required; everything else is optional. The shortcode plays [asciicast](https://docs.asciinema.org/manual/asciicast/v3/) (`.cast`) recordings produced by the asciinema CLI or served by an asciinema server instance.
+
+Minimal example (only `src`):
+
+```markdown
+{{ asciinema(src="/casts/demo.cast") }}
+```
+
+With dimensions, theme, and playback options:
+
+```markdown
+{{ asciinema(src="/casts/demo.cast", cols=80, rows=24, theme="dracula", autoplay=true, loop=true, speed=2, idle_time_limit=2, start_at="0:25", poster="npt:1:17", title="Demo", caption="A terminal session.") }}
+```
+
+Recordings hosted on asciinema.org (or any self-hosted asciinema server) can be embedded by pointing `src` at the recording's `.cast` file, which those servers provide with CORS headers:
+
+```markdown
+{{ asciinema(src="https://asciinema.org/a/AbCdEf123456.cast") }}
+```
+
+Live example — this recording is hosted on asciinema.org and embedded with the shortcode above:
+
+{{ asciinema(src="https://asciinema.org/a/bJMOlPe5F4mFLY0Rl6fiJSOp3.cast", title="Asciinema demo", caption="Hosted on asciinema.org, embedded via the asciinema shortcode.") }}
+
+**Parameters:**
+
+| Param          | Type          | Required | Default | Description                                                                |
+| -------------- | ------------- | -------- | ------- | -------------------------------------------------------------------------- |
+| `src`          | String        | Yes      | —       | Recording (`.cast`) URL or root-relative asset path. `http`/`https` URLs and root-relative/relative paths are accepted; unsafe protocols are rejected. |
+| `cols`         | Number        | No       | from recording | Terminal width in columns (positive integer). |
+| `rows`         | Number        | No       | from recording | Terminal height in rows (positive integer). |
+| `speed`        | Number        | No       | `1`       | Playback speed multiplier (positive number). |
+| `idle_time_limit` | Number     | No       | from recording | Maximum idle time between frames, in seconds (positive number). |
+| `start_at`     | String        | No       | `0`       | Start playback at a time: seconds (`125`), `mm:ss` (`2:03`), or `hh:mm:ss` (`1:02:03`). |
+| `poster`       | String        | No       | —       | Preview frame shown before playback: NPT notation (`npt:1:23`) or `data:text/plain,...` poster text. |
+| `theme`        | String        | No       | from recording | Built-in terminal theme: `asciinema`, `dracula`, `gruvbox-dark`, `monokai`, `nord`, `solarized-dark`, `solarized-light`, or `tango`. |
+| `autoplay`     | `true`/`false`| No       | `false` | Whether playback starts automatically (subject to browser policy). |
+| `preload`      | `true`/`false`| No       | `false` | Whether the recording is fetched on page load, before playback starts. Implied by a `poster`. |
+| `loop`         | `true`/`false`| No       | `false` | Whether playback loops. |
+| `title`        | String        | No       | —       | Accessible and user-visible title (caption title). |
+| `caption`      | String        | No       | —       | Caption text rendered with the embed. |
+
+Validation is strict: a missing `src`, an unknown parameter, an invalid boolean or number, an unsupported theme, poster, or start time, and an unsafe source protocol each fail the build with a clear error naming the source file. Values may be double-quoted, single-quoted, or bare; boolean parameters also accept the bare flag form (`autoplay` means `autoplay=true`). Example: `{{ asciinema(src="/casts/demo.cast", autoplay) }}`.
+
+### Playback behavior
+
+- The shortcode renders a semantic `<figure>` with an empty player holder and a direct recording-source link. The asciinema player script and stylesheet are loaded on demand only when a mounted page actually contains an asciinema embed, and they are configurable via `asciinema_player_url` / `asciinema_player_css_url` in `[assets]` (see the configuration guide).
+- Multiple embeds on one page initialize as independent players, and re-running enhancement for the same container never creates a second player. Players are disposed when the SPA navigates to another route.
+- Options the author omits are left unset, so the player's own defaults — including the dimensions and theme recorded in the `.cast` file — apply.
+- If the player assets or the recording cannot be loaded, the direct recording-source link remains available; enhancement failure never removes that baseline.
+- The recording host must serve the `.cast` file with CORS headers when it is on another origin. asciinema.org and self-hosted asciinema servers already do; files vendored under `static/` are same-origin. Build-time validation checks syntax and protocols only; it cannot verify that a remote recording is reachable or CORS-compatible.
+- Live terminal streams are not covered by this shortcode; use the asciinema server embed snippet or a direct iframe for streams (see the [asciinema embedding documentation](https://docs.asciinema.org/manual/server/embedding/)).
