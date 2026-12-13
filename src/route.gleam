@@ -19,7 +19,6 @@
 ////   `/tags/{name}`       -> Tag(name)
 ////   `/{slug}`            -> Page(slug)      (standalone page, e.g. /about)
 ////   anything else        -> NotFound(uri)
-//// Routing: maps browser URLs to arata's internal `Route` type and back.
 ////
 //// Important for non-root deployments:
 //// GitHub Pages project sites are served under a base path such as `/arata`.

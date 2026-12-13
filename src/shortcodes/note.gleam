@@ -9,8 +9,9 @@
 //// `note.js`).
 ////
 //// Returns an HTML string (not a Lustre Element) because notes are embedded
-//// inside the post body's pre-rendered HTML. The future markdown pipeline
-//// (Phase 17) will call this function to expand `{{ note(...) }}` syntax.
+//// inside the post body's pre-rendered HTML. This is a Gleam view helper
+//// only: it is not wired into the Markdown pipeline, which currently
+//// expands only the `video` shortcode (see `data/markdown.gleam`).
 
 /// Render a note box.
 ///

@@ -1,12 +1,9 @@
 //// Search data: a search result type and a pure search function.
 ////
-//// The full elasticlunr integration (ROADMAP Phase 12 mentions keeping the
-//// vendored core) is deferred — for now arata uses a lightweight
-//// case-insensitive substring search over post titles, descriptions, and tags.
-//// This provides functional search without pulling a 2567-line JS dependency
-//// into the bundle. The search index is built from the in-memory post list at
-//// runtime (no build-time index emission needed until the markdown pipeline
-//// lands in Phase 17).
+//// Search uses a lightweight, case-insensitive substring match over post
+//// titles, descriptions, tags, and bodies. The corpus is the already-
+//// loaded in-memory post list — no separate search index file is emitted
+//// at build time, and no full-text search library is bundled.
 ////
 //// Fix 9a: each `SearchResult` now carries a context `snippet` showing where
 //// the query matched in the post body (80 characters before and after the

@@ -7,7 +7,7 @@
 //// Running `gleam run -m build/pipeline` produces a complete static site in
 //// `dist/`:
 ////
-////   1. Emits the JSON content index, search index, configured feeds, sitemap,
+////   1. Emits the JSON content index, configured feeds, sitemap,
 ////      robots.txt, and llms.txt.
 ////   2. Bundles every CSS module under `src/css/` into `dist/css/arata.css`
 ////      with Bun's CSS bundler.

@@ -2,9 +2,9 @@
 //// attribute, mirroring apollo's `templates/shortcodes/image.html`.
 ////
 //// apollo uses `resize_image` at build time to produce avif/webp derivatives.
-//// arata defers image processing to Phase 17's build pipeline; for now the
-//// shortcode just emits the `<img>` tag with the given path. Returns an HTML
-//// string for embedding in the post body.
+//// arata does not generate resized derivatives; this helper emits the
+//// `<img>` tag with the given path as-is. Returns an HTML string for
+//// embedding in the post body.
 
 import gleam/int
 
