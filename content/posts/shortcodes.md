@@ -1,13 +1,13 @@
 +++
 title = "Shortcode Reference"
 date = "2026-06-22"
-description = "Reference for the note, character, image, video, asciinema, and echarts shortcodes available in arata posts."
+description = "Reference for the note, character, image, video, asciinema, echarts, and typed shortcodes available in arata posts."
 tags = ["docs", "shortcodes"]
 +++
 
 # Shortcode Reference
 
-Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video`, `asciinema`, and `echarts` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video`, `asciinema`, and `echarts` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` / `{{ echarts(...) }}` and expanded at build time.
+Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video`, `asciinema`, `echarts`, and `typed` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video`, `asciinema`, `echarts`, and `typed` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` / `{{ echarts(...) }}` / `{{ typed(...) }}` and expanded at build time.
 
 Mermaid diagrams are no longer implemented as a shortcode. Use native Markdown fenced code blocks instead:
 
@@ -242,3 +242,59 @@ Validation is strict: a missing `src`, an unknown parameter, an invalid `height`
 - If the runtime, the option fetch, or the JSON itself fails, the direct option-source link remains available; enhancement failure never removes that baseline. Build-time validation checks the shortcode syntax and protocols only; it cannot verify that a remote JSON document exists, is valid ECharts option JSON, or is CORS-compatible.
 - A cross-origin `src` needs CORS headers from the JSON host. Vendoring the JSON under `static/` (as in the live example) is same-origin and works on any deployment, including subdirectory ones.
 - The generated content always includes a direct source link (`Chart source (JSON)`), so the underlying option document stays inspectable even when enhancement is unavailable.
+
+## typed
+
+A declarative [Typed.js](https://github.com/mattboldt/typed.js) typing-animation embed. Authors supply the plain-text strings to type and basic playback intent only; Typed.js callbacks, `stringsElement` overrides, attribute typing, and HTML markup inside strings are deliberately not part of the contract. Only `strings` is required; everything else is optional.
+
+Minimal example (only `strings`):
+
+```markdown
+{{ typed(strings="Hello, world.") }}
+```
+
+With multiple strings, speeds, and looping:
+
+```markdown
+{{ typed(strings="First sentence.|Second sentence.", type_speed=50, back_speed=20, loop=true) }}
+```
+
+Typed.js's native `^1000` pause escape works inside a string (it waits 1000ms mid-sentence):
+
+```markdown
+{{ typed(strings="First ^1000 sentence.|Second sentence.", type_speed=50, loop=true) }}
+```
+
+Live example — the strings below are typed, erased, and looped inline:
+
+{{ typed(strings="Typed.js types here.|也可以打中文。", type_speed=60, loop=true) }}
+
+**Parameters:**
+
+| Param             | Type          | Required | Default         | Description                                                                                   |
+| ----------------- | ------------- | -------- | --------------- | --------------------------------------------------------------------------------------------- |
+| `strings`         | String        | Yes      | —               | Strings to type, separated by `\|`. Each segment is trimmed and empty segments are dropped, so a single string cannot itself contain `\|`. Strings are plain text: markup such as `<i>` is typed literally, never parsed as HTML. |
+| `type_speed`      | Int           | No       | `50`            | Milliseconds per character typed (non-negative integer). Arata's runtime default is `50`, not upstream Typed.js's instant `0`. |
+| `back_speed`      | Int           | No       | `0`             | Milliseconds per character erased (non-negative integer); `0` erases instantly.               |
+| `start_delay`     | Int           | No       | `0`             | Milliseconds to wait before typing starts.                                                    |
+| `back_delay`      | Int           | No       | `700`           | Milliseconds to pause after a string completes, before erasing or moving to the next string.  |
+| `loop`            | `true`/`false`| No       | `false`         | Whether to loop through the strings.                                                          |
+| `loop_count`      | Int           | No       | unlimited       | Number of loops when `loop=true` (non-negative integer).                                      |
+| `smart_backspace` | `true`/`false`| No       | `true`          | Only erase the part of the current string that differs from the next string.                  |
+| `shuffle`         | `true`/`false`| No       | `false`         | Shuffle the string order before typing.                                                       |
+| `show_cursor`     | `true`/`false`| No       | `true`          | Whether to show the blinking cursor after the typed text.                                     |
+| `cursor_char`     | String        | No       | `\|`            | Cursor character rendered after the typed text.                                               |
+| `fade_out`        | `true`/`false`| No       | `false`         | Fade the completed string out instead of backspacing it.                                      |
+| `fade_out_delay`  | Int           | No       | `500`           | Milliseconds the fade-out takes before the next string is typed (only matters with `fade_out=true`). |
+
+Validation is strict: a missing or empty `strings`, an unknown parameter, and an invalid integer or boolean value each fail the build with a clear error naming the source file. Values may be double-quoted, single-quoted, or bare; boolean parameters also accept the bare flag form (`loop` means `loop=true`). Example: `{{ typed(strings="Hi.", loop) }}`.
+
+### Playback behavior
+
+- The shortcode renders an inline `<span>` whose target holds the first string as fallback text. The Typed.js runtime is loaded on demand only when a mounted page actually contains a typed embed, and its URL is configurable via `typed_url` in `[assets]` (see the configuration guide). Pages without embeds never load it.
+- Strings are typed as plain text (`contentType: "null"`): the generated fallback is escaped and string content is never parsed as HTML, so `<` and `&` in a string are typed literally.
+- Multiple embeds on one page initialize as independent animations, and re-running enhancement for the same container never creates a second instance. Instances are destroyed — and their fallback text restored — when the SPA navigates to another route.
+- Options the author omits stay unset so Typed.js defaults apply, with one exception: an omitted `type_speed` defaults to 50ms at runtime rather than upstream's instant `0`, so a bare `{{ typed(strings="...") }}` still animates.
+- Users with `prefers-reduced-motion` get no animation and no runtime download: the first string simply remains as static text.
+- For assistive technology, the animating target is `aria-hidden` (it changes character by character) and the full string list is exposed through `aria-label` on the outer span; the cursor is also `aria-hidden`.
+- If the runtime cannot be loaded, the first string remains as readable plain text; enhancement failure never removes that baseline.

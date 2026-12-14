@@ -63,6 +63,7 @@ flowchart TD
 - **Video shortcode** — `{{ video(...) }}` is expanded at build time; `note`, `character`, and `image` are Gleam view helpers in `src/shortcodes/` (not Markdown-expanded)
 - **Asciinema shortcode** — `{{ asciinema(src="/casts/demo.cast", ...) }}` embeds terminal recordings with the asciinema player, expanded at build time and enhanced lazily at runtime (player JS/CSS load only on pages with embeds; URLs configurable via `[assets]`)
 - **ECharts shortcode** — `{{ echarts(src="/charts/line-chart.json", height="420px", theme="dark") }}` embeds ECharts charts from a JSON option document, expanded at build time and enhanced lazily at runtime (ECharts loads only on pages with embeds, charts resize with their container and follow the site theme by default; URL configurable via `[assets]`)
+- **Typed shortcode** — `{{ typed(strings="First sentence.|Second sentence.", type_speed=50, loop=true) }}` embeds Typed.js typing animations from pipe-separated plain-text strings, expanded at build time and enhanced lazily at runtime (Typed.js loads only on pages with embeds; the first string is the fallback when enhancement fails or reduced motion is preferred; URL configurable via `[assets]`)
 - **MathJax Rendering** toggle with `mathjax`
 - **Mermaid diagrams** — use native Markdown fenced code blocks with `mermaid` language for client-side rendering
 - **Post cards** — each post on `/posts` is wrapped in a bordered card with a hover effect, with clickable tag pills between the title and content
@@ -188,6 +189,7 @@ arata/
 │   │   ├── video.css          # video shortcode / player
 │   │   ├── asciinema.css      # asciinema shortcode embed
 │   │   ├── echarts.css        # echarts shortcode embed
+│   │   ├── typed.css          # typed shortcode cursor/fade animations
 │   │   └── accessibility.css  # :focus-visible outlines + .skip-link
 │   ├── data/                  # content models + shared metadata types
 │   │   ├── site.gleam         # SiteMeta, Analytics, CommentsConfig types
@@ -198,7 +200,7 @@ arata/
 │   │   └── markdown.gleam     # mork -> HTML wrapper with extension options
 │   ├── effect/                # managed side effects (FFI)
 │   ├── ffi/                   # JavaScript FFI
-│   │── shortcodes/            # video (Markdown-expanded); note, character, image view helpers
+│   │── shortcodes/            # video, asciinema, echarts, typed (Markdown-expanded); note, character, image view helpers
 │   ├── view/                  # page + component views
 │   │   ├── aratafetch.gleam   # homepage ASCII summary component
 │   └── └── ...                # remaining view components
@@ -327,7 +329,7 @@ Here is a brief overview of the configuration sections in `content/arata.toml`:
 - **`[posts]`** — `per_page` (int): Number of posts rendered per page on the paginated posts index (1–1000, default 10).
 - **`[aratafetch]`** — `maintained_for` (string): Optional display value for the `maintained` row.
 - **`[fonts]`** — CSS `font-family` declarations for `text`, `header`, and `code`.
-- **`[assets]`** — Runtime asset URLs for `mathjax_url`, `mermaid_url`, `syntax_highlight_url`, `artplayer_url`, `hls_url`, `asciinema_player_url`, `asciinema_player_css_url`, and `echarts_url`. A URL is required when its corresponding feature is enabled.
+- **`[assets]`** — Runtime asset URLs for `mathjax_url`, `mermaid_url`, `syntax_highlight_url`, `artplayer_url`, `hls_url`, `asciinema_player_url`, `asciinema_player_css_url`, `echarts_url`, and `typed_url`. A URL is required when its corresponding feature is enabled.
 - **`[syntax_highlight_grammars]`**: Optional language-to-URL mapping for Highlight.js grammars not included in the runtime bundle. Keys are language names; values are URLs or site-relative paths. `Gleam` is pre-configured and loaded on demand.
 - **`[analytics]`** — Analytics provider configuration. Supported providers: `disabled`, `goatcounter`, `umami`, `liwan`. Provider-specific values belong in this table. (Google Analytics is intentionally not supported).
 - **`[comments]`** — Comments provider configuration. Supported providers: `disabled`, `giscus`, `utterances`. Provider-specific values belong in this table.
@@ -337,7 +339,7 @@ See [configuration.md](content/posts/configuration.md) for the full configuratio
 
 ## CSS
 
-Arata keeps its source CSS split into 20 modules under `src/css/`:
+Arata keeps its source CSS split into 21 modules under `src/css/`:
 
 ```txt
 fonts.css
@@ -359,6 +361,7 @@ lightbox.css
 video.css
 asciinema.css
 echarts.css
+typed.css
 accessibility.css
 ```
 
@@ -390,6 +393,7 @@ lightbox
 video
 asciinema
 echarts
+typed
 accessibility
 ```
 

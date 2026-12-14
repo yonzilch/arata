@@ -687,6 +687,7 @@ hls_url = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"
 asciinema_player_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"
 asciinema_player_css_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css"
 echarts_url = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
+typed_url = "https://cdn.jsdelivr.net/npm/typed.js@3.0.0/dist/typed.umd.js"
 ```
 
 A URL is required whenever its corresponding `[features]` toggle is enabled.
@@ -706,6 +707,7 @@ true`. Should point to a pinned, browser-compatible Highlight.js bundle.
 - `asciinema_player_url` — terminal recording player loaded on demand only when a mounted page contains an `asciinema` shortcode embed. Replace with another CDN or a vendored asset if you need to avoid jsDelivr.
 - `asciinema_player_css_url` — stylesheet for the asciinema player, loaded together with `asciinema_player_url`. Pages without asciinema embeds never load either asset.
 - `echarts_url` — chart runtime loaded on demand only when a mounted page contains an `echarts` shortcode embed. Replace with another CDN or a vendored asset if you need to avoid jsDelivr; pages without charts never load it.
+- `typed_url` — typing-animation runtime loaded on demand only when a mounted page contains a `typed` shortcode embed. Replace with another CDN or a vendored asset if you need to avoid jsDelivr; pages without typed embeds never load it.
 
 ### `[syntax_highlight_grammars]`
 
