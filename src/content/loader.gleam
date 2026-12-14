@@ -298,8 +298,8 @@ fn load_page(path: String, filename: String) -> Result(Page, Nil) {
 }
 
 /// Expand shortcodes in a Markdown body, surfacing the first invalid
-/// recognized shortcode (`video`, `asciinema`, or `echarts`) as a
-/// build-time failure naming the source file.
+/// recognized shortcode (`video`, `asciinema`, `echarts`, or `typed`) as
+/// a build-time failure naming the source file.
 fn expand_body(path: String, body: String) -> String {
   case markdown.expand_shortcodes(body) {
     Ok(expanded) -> expanded
