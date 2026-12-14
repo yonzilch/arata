@@ -21,6 +21,18 @@ For example, project-specific sections such as
 
 ---
 
+## [v1.8.4] — 2026-12-14
+
+### Added
+
+- Added the `typed` shortcode for embedding Typed.js typing animations, e.g. `{{ typed(strings="First sentence.|Second sentence.", type_speed=50, loop=true) }}`. Only `strings` (a `|`-separated list of plain-text strings) is required; `type_speed`, `back_speed`, `start_delay`, `back_delay`, `loop_count`, `fade_out_delay`, `cursor_char`, and the booleans `loop`, `smart_backspace`, `shuffle`, `show_cursor`, `fade_out` are optional and validated strictly at build time, with invalid values failing the build and naming the source file. The shortcode expands to an inline span carrying the strings as a JSON discovery attribute plus the first string as readable fallback text, and the Typed.js runtime (pinned 3.0.0 via jsDelivr by default) is loaded lazily at runtime only on pages containing an embed: strings are typed as plain text (`contentType: "null"`, never parsed as HTML), `prefers-reduced-motion` users keep the static fallback without downloading the runtime, and instances are destroyed with the fallback restored on SPA navigation.
+- Made the Typed.js runtime asset configurable via `assets.typed_url` in `content/arata.toml`, threaded through the full config pipeline (decode, resolve, validate, encode) like the existing player assets, with backward-compatible runtime decoding for older content indexes.
+
+### Documentation
+
+- Documented the typed shortcode in the shortcode reference (including a live example) and the new `[assets]` key in the configuration guide.
+
+---
 ## [v1.8.3] — 2026-12-13
 
 ### Added
