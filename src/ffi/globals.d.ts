@@ -73,6 +73,15 @@ interface ArataEChartsModule {
   ): ArataEChartsInstance;
 }
 
+interface ArataTypedInstance {
+  destroy(): void;
+}
+
+type ArataTypedCtor = new (
+  target: Element,
+  options: Record<string, unknown>,
+) => ArataTypedInstance;
+
 interface ArataGoatCounter {
   no_onload?: boolean;
   count?: (options: { path: string }) => void;
@@ -87,6 +96,7 @@ interface Window {
   goatcounter?: ArataGoatCounter;
   AsciinemaPlayer?: ArataAsciinemaPlayerModule;
   echarts?: ArataEChartsModule;
+  Typed?: ArataTypedCtor;
 }
 
 declare var hljs: ArataHljs | undefined;

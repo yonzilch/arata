@@ -37,6 +37,7 @@ import effect/search as search_effect
 import effect/syntax_highlight as syntax_highlight_effect
 import effect/theme as theme_effect
 import effect/toc as toc_effect
+import effect/typed as typed_effect
 import effect/video as video_effect
 import gleam/dict
 import gleam/int
@@ -239,6 +240,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
           effect.map(video_effect.cleanup(), fn(_) { NoOp }),
           effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
           effect.map(echarts_effect.cleanup(), fn(_) { NoOp }),
+          effect.map(typed_effect.cleanup(), fn(_) { NoOp }),
           route_effects,
           lightbox_scroll_lock(False),
         ]),
@@ -442,6 +444,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
           effect.map(video_effect.cleanup(), fn(_) { NoOp }),
           effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
           effect.map(echarts_effect.cleanup(), fn(_) { NoOp }),
+          effect.map(typed_effect.cleanup(), fn(_) { NoOp }),
           configured_post_effects(new_model),
           lightbox_scroll_lock(False),
         ]),
@@ -495,6 +498,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
               effect.map(video_effect.cleanup(), fn(_) { NoOp }),
               effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
               effect.map(echarts_effect.cleanup(), fn(_) { NoOp }),
+              effect.map(typed_effect.cleanup(), fn(_) { NoOp }),
               configured_post_effects(new_model),
               lightbox_scroll_lock(False),
             ]),
@@ -621,6 +625,7 @@ fn configured_post_effects(model: Model) -> effect.Effect(Msg) {
     model.config.asciinema_player_cdn_url,
     model.config.asciinema_player_css_cdn_url,
     model.config.echarts_cdn_url,
+    model.config.typed_cdn_url,
     grammar_list,
   )
 }
@@ -674,6 +679,7 @@ fn post_effects_for(
   asciinema_player_cdn_url: String,
   asciinema_player_css_cdn_url: String,
   echarts_cdn_url: String,
+  typed_cdn_url: String,
   grammar_list: List(#(String, String)),
 ) -> effect.Effect(Msg) {
   // Every route that renders a Markdown body (posts, the homepage, and
@@ -724,6 +730,7 @@ fn post_effects_for(
           fn(_) { NoOp },
         ),
         effect.map(echarts_effect.enhance(echarts_cdn_url), fn(_) { NoOp }),
+        effect.map(typed_effect.enhance(typed_cdn_url), fn(_) { NoOp }),
         mathjax_effect,
         mermaid_effect,
       ])
@@ -876,6 +883,7 @@ fn handle_search_key(
               effect.map(video_effect.cleanup(), fn(_) { NoOp }),
               effect.map(asciinema_effect.cleanup(), fn(_) { NoOp }),
               effect.map(echarts_effect.cleanup(), fn(_) { NoOp }),
+              effect.map(typed_effect.cleanup(), fn(_) { NoOp }),
               configured_post_effects(new_model),
               lightbox_scroll_lock(False),
             ]),

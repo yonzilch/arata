@@ -1,0 +1,39 @@
+/* =========================================================================
+   typed.css — typed shortcode embeds.
+   The markup is an inline <span class="typed-embed"> whose target span
+   holds the first string as fallback text. Runtime enhancement mounts
+   Typed.js on the target with `autoInsertCss: false`, so the cursor
+   blink and fade-out animations Typed.js would otherwise inject live
+   here instead (mirroring upstream's injected rules), themed by the
+   surrounding text color.
+   ========================================================================= */
+
+.typed-cursor {
+    opacity: 1;
+}
+
+.typed-cursor.typed-cursor--blink {
+    animation: typed-blink 0.7s infinite;
+}
+
+@keyframes typed-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Fade-out replaces backspacing: the cursor follows the target's fade. */
+.typed-fade-out {
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.typed-cursor.typed-cursor--blink.typed-fade-out {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .typed-cursor.typed-cursor--blink {
+        animation: none;
+    }
+}

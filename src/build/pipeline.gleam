@@ -83,6 +83,7 @@ const css_modules = [
   "src/css/video.css",
   "src/css/asciinema.css",
   "src/css/echarts.css",
+  "src/css/typed.css",
   "src/css/accessibility.css",
 ]
 
