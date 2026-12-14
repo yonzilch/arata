@@ -473,6 +473,8 @@ fn decode_assets(
 
   let echarts_url = optional_string(source_path, section, table, "echarts_url")
 
+  let typed_url = optional_string(source_path, section, table, "typed_url")
+
   let errors =
     unknown_key_errors(source_path, Some(section), table, [
       "mathjax_url",
@@ -483,6 +485,7 @@ fn decode_assets(
       "asciinema_player_url",
       "asciinema_player_css_url",
       "echarts_url",
+      "typed_url",
     ])
     |> append_field_errors(mathjax_url)
     |> append_field_errors(mermaid_url)
@@ -492,6 +495,7 @@ fn decode_assets(
     |> append_field_errors(asciinema_player_url)
     |> append_field_errors(asciinema_player_css_url)
     |> append_field_errors(echarts_url)
+    |> append_field_errors(typed_url)
 
   Field(
     value: Some(RawAssets(
@@ -503,6 +507,7 @@ fn decode_assets(
       asciinema_player_url: asciinema_player_url.value,
       asciinema_player_css_url: asciinema_player_css_url.value,
       echarts_url: echarts_url.value,
+      typed_url: typed_url.value,
     )),
     errors: errors,
   )

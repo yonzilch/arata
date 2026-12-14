@@ -203,6 +203,15 @@ pub fn echarts_url() -> String {
   "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
 }
 
+/// Default Typed.js runtime asset URL.
+///
+/// Pinned jsDelivr bundle (UMD build exposing the `Typed` global),
+/// loaded on demand only when a mounted page contains a `typed`
+/// shortcode embed.
+pub fn typed_url() -> String {
+  "https://cdn.jsdelivr.net/npm/typed.js@3.0.0/dist/typed.umd.js"
+}
+
 /// Default Gleam grammar asset URL.
 ///
 /// Uses a pinned CDN release of a Highlight.js-compatible Gleam grammar.

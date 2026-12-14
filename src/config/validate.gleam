@@ -555,6 +555,12 @@ fn validate_feature_assets(
     "echarts_url",
     application.echarts_cdn_url,
   ))
+  |> append_errors(validate_required_asset(
+    source_path,
+    "assets",
+    "typed_url",
+    application.typed_cdn_url,
+  ))
 }
 
 fn validate_required_asset(

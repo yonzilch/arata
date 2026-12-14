@@ -173,6 +173,9 @@ asciinema_player_css_url = "https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0
 # Default ECharts runtime asset loaded on demand for the `echarts` shortcode.
 # Pages without echarts embeds never load it.
 echarts_url = "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
+# Default Typed.js runtime asset loaded on demand for the `typed` shortcode.
+# Pages without typed embeds never load it.
+typed_url = "https://cdn.jsdelivr.net/npm/typed.js@3.0.0/dist/typed.umd.js"
 
 [syntax_highlight_grammars]
 # Additional Highlight.js language grammars loaded at runtime.
