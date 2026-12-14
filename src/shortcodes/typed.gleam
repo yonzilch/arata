@@ -462,9 +462,7 @@ fn unescape(value: String) -> String {
   |> string.replace("\\\\", "\\")
 }
 
-fn build_embed(
-  fields: Dict(String, String),
-) -> Result(TypedEmbed, TypedError) {
+fn build_embed(fields: Dict(String, String)) -> Result(TypedEmbed, TypedError) {
   case resolve_strings(fields) {
     Error(error) -> Error(error)
     Ok(strings) -> build_embed_rest(fields, strings)
@@ -572,7 +570,10 @@ fn resolve_int(
 
 fn resolve_bools(
   fields: Dict(String, String),
-) -> Result(#(Option(Bool), Option(Bool), Option(Bool), Option(Bool), Option(Bool)), TypedError) {
+) -> Result(
+  #(Option(Bool), Option(Bool), Option(Bool), Option(Bool), Option(Bool)),
+  TypedError,
+) {
   case resolve_bool(fields, "loop") {
     Error(error) -> Error(error)
     Ok(loop) ->
@@ -588,7 +589,13 @@ fn resolve_bools(
                   case resolve_bool(fields, "fade_out") {
                     Error(error) -> Error(error)
                     Ok(fade_out) ->
-                      Ok(#(loop, smart_backspace, shuffle, show_cursor, fade_out))
+                      Ok(#(
+                        loop,
+                        smart_backspace,
+                        shuffle,
+                        show_cursor,
+                        fade_out,
+                      ))
                   }
               }
           }

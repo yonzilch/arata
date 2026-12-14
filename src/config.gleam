@@ -277,10 +277,7 @@ pub fn default() -> Config {
       base_path,
       defaults.echarts_url(),
     ),
-    typed_cdn_url: config_url.resolve_site_url(
-      base_path,
-      defaults.typed_url(),
-    ),
+    typed_cdn_url: config_url.resolve_site_url(base_path, defaults.typed_url()),
     syntax_highlight_grammars: dict.new(),
     sidebar_enabled: defaults.sidebar_enabled(),
     floating_buttons_enabled: defaults.floating_buttons_enabled(),

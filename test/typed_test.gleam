@@ -262,7 +262,8 @@ pub fn ffi_validates_typed_global_shape_test() {
   // instead of mere existence.
   let source = ffi_source()
   string.contains(source, "getTypedModule") |> should.be_true()
-  string.contains(source, "typeof candidate === \"function\"") |> should.be_true()
+  string.contains(source, "typeof candidate === \"function\"")
+  |> should.be_true()
 }
 
 pub fn effect_exposes_enhance_and_cleanup_test() {
@@ -274,6 +275,7 @@ pub fn effect_exposes_enhance_and_cleanup_test() {
 
 pub fn defaults_pin_typed_version_test() {
   let assert Ok(source) = simplifile.read("src/config/defaults.gleam")
-  string.contains(source, "typed.js@3.0.0/dist/typed.umd.js") |> should.be_true()
+  string.contains(source, "typed.js@3.0.0/dist/typed.umd.js")
+  |> should.be_true()
   string.contains(source, "typed.js@2.0.0") |> should.be_false()
 }
