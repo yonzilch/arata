@@ -417,6 +417,16 @@ async function handleRequest(req: Request): Promise<Response> {
       return await serveFile(req, filePath);
     }
 
+    // Directory index: raw HTML pages are emitted as
+    // <route>/index.html, so answer directory URLs (/demo, /demo/)
+    // with that file instead of the SPA shell — the same file-first
+    // semantics static hosts apply.
+    const directoryIndexPath = joinPath(filePath, "index.html");
+
+    if (await fileExists(directoryIndexPath)) {
+      return await serveFile(req, directoryIndexPath);
+    }
+
     if (shouldFallbackToIndex(requestedPath)) {
       const indexPath = joinPath(DIST_DIR, "index.html");
 

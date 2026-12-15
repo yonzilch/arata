@@ -41,6 +41,7 @@ This starts a dev server at `http://localhost:3333` that:
 - watches `src/`, `content/`, `static/`, and `gleam.toml`,
 - rebuilds automatically on any change, and
 - pushes a live-reload signal to your browser tab — no manual refresh.
+- serves directory indexes (`<route>/index.html`) before the SPA fallback, so raw HTML pages answer at `/demo/` as well as `/demo/index.html`.
 
 Use this while writing posts or working on templates/styles.
 
