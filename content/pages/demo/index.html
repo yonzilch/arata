@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raw HTML Demo · Arata</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 0 1rem 3rem;
+  }
+  h1 { margin-top: 1.5rem; }
+  code { font-size: 0.92em; }
+  .card {
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+  }
+  button {
+    font: inherit;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<!-- The mount point below is how this raw page opts into the site
+     navigation. Arata replaces its contents with the site chrome
+     (brand, menu, theme toggle) in the browser; without JavaScript
+     the fallback link inside stays. Remove the div entirely for a
+     fully standalone page. -->
+<div data-arata-site-chrome>
+  <p><a href="/">Back home</a></p>
+</div>
+
+<h1>Raw HTML page</h1>
+
+<p>
+  This page is a plain HTML file —
+  <code>content/pages/demo/index.html</code> — published at the
+  <code>/demo</code> route. There is no frontmatter and no template:
+  the file is emitted exactly as written, with its own styles and
+  scripts. The only build-time touch is the site chrome bootstrap
+  injected because of the mount point above.
+</p>
+
+<div class="card">
+  <p>Interactive bits are just inline HTML/JS — no shortcodes, no layout:</p>
+  <p>
+    <button id="demo-counter" type="button">Clicks: 0</button>
+  </p>
+</div>
+
+<p>Useful links:</p>
+<ul>
+  <li><a href="/">Home</a></li>
+  <li><a href="/posts/configuration">Configuration guide (Raw HTML pages section)</a></li>
+  <li><a href="/posts/shortcodes">Shortcode reference</a></li>
+</ul>
+
+<p>
+  Routes are derived from the file tree: <code>about.html</code> would
+  be <code>/about</code>, nested files map to nested routes, and
+  conflicts with Markdown pages or built-in routes fail the build.
+</p>
+
+<script>
+  var clicks = 0;
+  document.getElementById("demo-counter").addEventListener("click", function () {
+    clicks += 1;
+    this.textContent = "Clicks: " + clicks;
+  });
+</script>
+</body>
+</html>
