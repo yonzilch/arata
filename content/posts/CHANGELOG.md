@@ -21,6 +21,17 @@ For example, project-specific sections such as
 
 ---
 
+## [v1.8.5] — 2026-12-15
+
+### Added
+
+- Added the `youtube` shortcode for embedding YouTube videos, e.g. `{{ youtube(id="FtutLA63Cp8", loading="lazy", start=30) }}`, following Hugo's `youtube` shortcode. Only `id` (an 11-character video ID, validated strictly at build time) is required; `title`, `caption`, `loading`, `start`, `end`, `autoplay`, `mute`, `loop`, `controls`, and `allow_fullscreen` are optional and likewise validated, with invalid values failing the build and naming the source file. The shortcode expands to a responsive 16/9 figure on the privacy-enhanced `youtube-nocookie.com` host (always on, unlike Hugo's opt-in setting) and needs no runtime assets or JavaScript: the iframe is the baseline.
+
+### Documentation
+
+- Documented the youtube shortcode in the shortcode reference (including a live nocookie embed example).
+
+---
 ## [v1.8.4] — 2026-12-14
 
 ### Added
