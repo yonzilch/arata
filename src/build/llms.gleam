@@ -1,3 +1,4 @@
+import content/raw_pages as content_raw_pages
 import data/link.{type Link}
 import data/page.{type Page}
 import data/post.{type Post}
@@ -12,6 +13,7 @@ pub fn render(
   projects: List(Project),
   links: List(Link),
   pages: List(Page),
+  raw_html_pages: List(content_raw_pages.RawPage),
 ) -> String {
   let base_url = normalize_base_url(site_meta.base_url)
 
@@ -55,13 +57,18 @@ pub fn render(
   )
   <> section(
     "Pages",
-    list.map(pages, fn(page) {
-      let label = case page.title {
-        "" -> page.slug
-        _ -> page.title
-      }
-      item(base_url, label, "/" <> page.slug, "Standalone page.")
-    }),
+    list.append(
+      list.map(pages, fn(page) {
+        let label = case page.title {
+          "" -> page.slug
+          _ -> page.title
+        }
+        item(base_url, label, "/" <> page.slug, "Standalone page.")
+      }),
+      list.map(raw_html_pages, fn(page) {
+        item(base_url, page.title, "/" <> page.route, "Raw HTML page.")
+      }),
+    ),
   )
   <> section(
     "Posts",

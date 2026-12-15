@@ -63,6 +63,11 @@ pub type Content {
     homepage: Page,
     links: List(Link),
     projects: List(Project),
+    /// Routes of raw HTML pages emitted as static files by the build.
+    /// The SPA never renders these; the list only tells the raw-link
+    /// bypass which same-origin anchors must keep their default
+    /// full-page navigation instead of SPA routing.
+    raw_pages: List(String),
   )
 }
 
@@ -106,6 +111,11 @@ fn decode_content_index() -> decode.Decoder(Content) {
   use homepage <- decode.field("homepage", decode_page())
   use links <- decode.field("links", decode.list(decode_link()))
   use projects <- decode.field("projects", decode.list(decode_project()))
+  use raw_pages <- decode.optional_field(
+    "raw_pages",
+    [],
+    decode.list(decode.string),
+  )
 
   let ordered_links = sort_links(links)
 
@@ -116,6 +126,7 @@ fn decode_content_index() -> decode.Decoder(Content) {
     homepage: homepage,
     links: ordered_links,
     projects: projects,
+    raw_pages: raw_pages,
   ))
 }
 

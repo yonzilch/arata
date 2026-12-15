@@ -40,6 +40,7 @@ import config/resolve as config_resolve
 import config/runtime as config_runtime
 import config/validate as config_validate
 import content/loader as content_loader
+import content/raw_pages as content_raw_pages
 import data/link.{type Link}
 import data/page.{type Page}
 import data/post.{type Post, type TocEntry}
@@ -50,6 +51,7 @@ import gleam/io
 import gleam/json
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/result
 import gleam/string
 import simplifile
 
@@ -166,6 +168,11 @@ pub fn run() -> Result(Nil, String) {
       let links = content_loader.load_links()
       let pages = content_loader.load_pages()
       let homepage = content_loader.load_homepage()
+      use raw_html_pages <- result.try(
+        content_raw_pages.load_raw_pages(
+          list.map(pages, fn(page) { page.slug }),
+        ),
+      )
 
       // Configuration has succeeded. Build output may now be written.
       let _ = simplifile.create_directory_all(dist_dir)
@@ -180,6 +187,7 @@ pub fn run() -> Result(Nil, String) {
           links,
           pages,
           homepage,
+          raw_html_pages,
         ),
       )
 
@@ -187,7 +195,9 @@ pub fn run() -> Result(Nil, String) {
       build_feeds(site_meta, site_config, posts)
 
       // 3. Sitemap.
-      let page_slugs = list.map(pages, fn(page) { page.slug })
+      let page_slugs =
+        list.map(pages, fn(page) { page.slug })
+        |> list.append(list.map(raw_html_pages, fn(page) { page.route }))
 
       write(
         dist_dir <> "/sitemap.xml",
@@ -200,7 +210,7 @@ pub fn run() -> Result(Nil, String) {
       // 5. llms.txt.
       write(
         dist_dir <> "/llms.txt",
-        llms.render(site_meta, posts, projects, links, pages),
+        llms.render(site_meta, posts, projects, links, pages, raw_html_pages),
       )
 
       // 6. Bundled stylesheet. This must precede the HTML shells, which
@@ -217,6 +227,9 @@ pub fn run() -> Result(Nil, String) {
 
           // 9. Static assets.
           copy_directory_contents(static_dir, dist_dir)
+
+          // 9b. Raw HTML pages.
+          emit_raw_pages(raw_html_pages)
 
           // 10. Browser bundle.
           bundle_spa()
@@ -445,6 +458,49 @@ fn css_entry_relative_prefix() -> String {
   string.repeat("../", depth)
 }
 
+/// Manifest of the raw page routes emitted by the previous build.
+///
+/// Lives in the gitignored build tree, never in `dist/`: it only prunes
+/// stale raw page output when a reused `dist/` directory is rebuilt
+/// after pages were removed or renamed.
+const raw_pages_manifest_path = css_entry_dir <> "/raw-pages-manifest.txt"
+
+/// Emit every raw HTML page to `dist/<route>/index.html` and prune
+/// output left over from routes the previous build emitted.
+///
+/// Pages are copied verbatim.
+fn emit_raw_pages(pages: List(content_raw_pages.RawPage)) -> Nil {
+  list.each(pages, fn(page) {
+    let dest_dir = dist_dir <> "/" <> page.route
+    let _ = simplifile.create_directory_all(dest_dir)
+    copy_file(page.source_path, dest_dir <> "/index.html")
+  })
+  prune_stale_raw_pages(pages)
+}
+
+fn prune_stale_raw_pages(pages: List(content_raw_pages.RawPage)) -> Nil {
+  let current_routes = list.map(pages, fn(page) { page.route })
+  let _ = simplifile.create_directory_all(css_entry_dir)
+  case simplifile.read(raw_pages_manifest_path) {
+    Ok(previous) -> {
+      previous
+      |> string.split("\n")
+      |> list.filter(fn(route) {
+        route != "" && !list.contains(current_routes, route)
+      })
+      |> list.each(fn(route) {
+        let _ = simplifile.delete_all([dist_dir <> "/" <> route])
+        Nil
+      })
+      Nil
+    }
+    Error(_) -> Nil
+  }
+  let _ =
+    simplifile.write(raw_pages_manifest_path, string.join(current_routes, "\n"))
+  Nil
+}
+
 /// Copy a single file, logging failures without stopping the build.
 fn copy_file(src: String, dest: String) -> Nil {
   case simplifile.copy(src, dest) {
@@ -540,6 +596,7 @@ fn content_index_json(
   links: List(Link),
   pages: List(Page),
   homepage: Page,
+  raw_html_pages: List(content_raw_pages.RawPage),
 ) -> String {
   let posts_array =
     json.array(posts, fn(post) {
@@ -590,6 +647,10 @@ fn content_index_json(
     #("links", links_array),
     #("pages", pages_array),
     #("homepage", homepage_object),
+    #(
+      "raw_pages",
+      json.array(raw_html_pages, fn(page) { json.string(page.route) }),
+    ),
   ])
   |> json.to_string
 }
