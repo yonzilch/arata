@@ -21,6 +21,25 @@ For example, project-specific sections such as
 
 ---
 
+## [v2.0.0] — 2026-12-15
+
+### Added
+
+- Added Raw HTML pages as a first-class page source alongside Markdown pages, turning arata from a blog theme into a static-first page system with file-system routing. Any `.html` file under `content/pages/` (discovered recursively) owns a route derived from its path—`about.html` → `/about`, `demo/index.html` → `/demo`, `demo/landing.html` → `/demo/landing`—with no frontmatter, and is emitted verbatim to `dist/<route>/index.html`. Routing ownership is decided at build time, before any output is written: duplicate routes, collisions with Markdown page slugs (including `home`), a root `index.html`, and routes under the built-in SPA prefixes (`posts`, `projects`, `links`, `tags`) fail the build naming the offending files. Page titles are read from the first `<title>` element for `sitemap.xml`/`llms.txt`, stale output from removed pages is pruned via a build manifest, and raw pages stay out of the SPA — they are never rendered by it and are not part of the search index — while their routes are delivered to the SPA via a backward-compatible optional `raw_pages` field in `content_index.json`.
+- Added the optional Site Chrome bridge so raw pages can connect to the site by invitation rather than being forcibly wrapped. A page containing a `data-arata-site-chrome` mount point gets the `arata-chrome.js` boot script injected by the build (before the last `</body>`, skipped when the page already references the bundle); at runtime the script fetches the small `arata-site.json` manifest emitted next to the bundle (site title, base path, and menu) and mounts the brand, navigation menu, and theme toggle into the mount point. It is a DOM contract, not an iframe or template inheritance: pages without a mount point are published exactly as authored (fully standalone), enhancement is progressive (any failure or no-JavaScript leaves the author's fallback content inside the mount untouched), repeated mounts are idempotent, the script never throws into the host page, and the theme toggle shares the SPA's `localStorage["theme-storage"]` key and `<html>` dark/light classes. The bundle fails soft: if bundling the boot script fails, the build warns and raw pages keep working without chrome.
+- Added a capture-phase raw-link bypass so links from the SPA (menu or Markdown body) to raw page routes perform a normal full-page navigation instead of being intercepted by modem's SPA routing, keeping navigation continuous in both directions: SPA → raw file (document load) and raw page → site (ordinary anchors in the mounted chrome).
+- Added a live raw HTML example at `/demo` (`content/pages/demo/index.html`): a self-contained page with its own inline CSS/JS that opts into Site Chrome through the mount point, and no-JavaScript fallback links inside it.
+
+### Fixed
+
+- Fixed the dev server (`scripts/dev.ts`) so directory URLs serve the emitted `<route>/index.html` before falling back to the SPA shell. Previously only the explicit `/demo/index.html` URL worked in dev, while `/demo/` and `/demo` fell through to the shell and rendered the SPA not-found view; standard static hosts (and Vercel `serve`) already resolved directory indexes correctly.
+
+### Documentation
+
+- Documented Raw HTML pages and Site Chrome in the configuration guide (discovery, route derivation, conflict rules, mount contract, and hosting requirements) and in the README (feature list and content-authoring model, including the dev server's directory-index behavior in the deployment guide).
+- Published the announcement article "Put HTML Back in the Content Tree", framing v2 as a static-first page system: Markdown by default, Raw HTML when needed, SPA capabilities on demand.
+
+---
 ## [v1.8.5] — 2026-12-15
 
 ### Added
