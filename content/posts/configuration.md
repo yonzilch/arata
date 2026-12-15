@@ -990,6 +990,64 @@ backs the homepage route:
 /
 ```
 
+## Raw HTML pages
+
+Directory (recursive):
+
+```txt
+content/pages/**/*.html
+```
+
+Raw HTML pages are a first-class page source next to Markdown pages: any
+`.html` file under `content/pages/` owns a route derived from its path.
+There is no frontmatter — the file is published as written.
+
+| Source file                     | Route           | Emitted file              |
+| ------------------------------- | --------------- | ------------------------- |
+| `content/pages/about.html`      | `/about`        | `dist/about/index.html`   |
+| `content/pages/demo/index.html` | `/demo`         | `dist/demo/index.html`    |
+| `content/pages/demo/landing.html` | `/demo/landing` | `dist/demo/landing/index.html` |
+
+Authoring rules:
+
+- The page is emitted verbatim to `dist/<route>/index.html`. Its `<title>`
+  (when present) is used in `sitemap.xml` and `llms.txt`; raw pages are not
+  part of the SPA search index and are never rendered by the SPA.
+- Keep companion CSS/JS/images under `static/` and reference them by path;
+  sibling files next to an `.html` file are not copied.
+- Route conflicts fail the build before any output is written, naming the
+  offending files: two sources mapping to the same route, a route colliding
+  with a Markdown page slug (including `home`), a root `index.html`
+  (the homepage belongs to `home.md`), and routes under the built-in SPA
+  prefixes `/posts`, `/projects`, `/links`, and `/tags`.
+
+### Site chrome (optional)
+
+A raw page can opt into the site navigation by containing a mount point
+anywhere in its body:
+
+```html
+<div data-arata-site-chrome></div>
+```
+
+At build time, a page containing the mount point gets the chrome boot
+script (`arata-chrome.js`) injected before its closing `</body>` tag. At
+runtime the script fetches `arata-site.json` (site title, base path, and
+menu, emitted next to the bundle), mounts the brand, menu links, and a
+theme toggle into the mount point, and shares the SPA's persisted theme
+(`localStorage["theme-storage"]`). If anything fails — or JavaScript is
+off — the mount point's own content is left untouched, so authors can put
+plain fallback links inside it. Pages without the mount point are
+published byte-identical: fully standalone pages are a deliberate case,
+not an accident.
+
+Navigation stays continuous in both directions: links from the SPA (menu
+or Markdown body) to raw routes perform a normal full-page navigation
+instead of SPA routing, and chrome menu links are ordinary anchors back
+into the site. Hosting must serve real files before SPA fallback (any
+standard static host does); on a fallback-only host, raw URLs degrade to
+the SPA's not-found view instead of the file.
+
 ## Links
 
 Directory:

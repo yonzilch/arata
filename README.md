@@ -65,6 +65,7 @@ flowchart TD
 - **ECharts shortcode** — `{{ echarts(src="/charts/line-chart.json", height="420px", theme="dark") }}` embeds ECharts charts from a JSON option document, expanded at build time and enhanced lazily at runtime (ECharts loads only on pages with embeds, charts resize with their container and follow the site theme by default; URL configurable via `[assets]`)
 - **Typed shortcode** — `{{ typed(strings="First sentence.|Second sentence.", type_speed=50, loop=true) }}` embeds Typed.js typing animations from pipe-separated plain-text strings, expanded at build time and enhanced lazily at runtime (Typed.js loads only on pages with embeds; the first string is the fallback when enhancement fails or reduced motion is preferred; URL configurable via `[assets]`)
 - **YouTube shortcode** — `{{ youtube(id="FtutLA63Cp8", loading="lazy", start=30) }}` embeds YouTube videos in a responsive 16/9 iframe, expanded at build time (privacy-enhanced `youtube-nocookie.com` host, no runtime assets or JavaScript needed; playback parameters such as `autoplay`, `loop`, and `start`/`end` are validated at build time)
+- **Raw HTML pages** — `.html` files anywhere under `content/pages/` (e.g. `demo/index.html`) publish standalone pages at file-system routes (`/demo`), emitted verbatim to `dist/`; add a `data-arata-site-chrome` mount point and arata mounts the site navigation there at runtime, so special pages stay connected to the site without giving up page-level control
 - **MathJax Rendering** toggle with `mathjax`
 - **Mermaid diagrams** — use native Markdown fenced code blocks with `mermaid` language for client-side rendering
 - **Post cards** — each post on `/posts` is wrapped in a bordered card with a hover effect, with clickable tag pills between the title and content
@@ -237,10 +238,13 @@ Body in Markdown — parsed by mork at build time.
 | ----------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
 | `content/posts/*.md`    | Post    | `title`, `date`, `updated`, `description`, `tags`, `draft`, `pinned`, `tldr`                          |
 | `content/pages/*.md`    | Page    | `title`, `subtitle`                                                                                   |
+| `content/pages/**/*.html` | Raw HTML page | — (no frontmatter; route from path, title from `<title>`)                                       |
 | `content/links/*.md`    | Link    | `title`, `url` or `[extra].link_to`, `description`, `image` or `[extra].remote_image`, `weight`       |
 | `content/projects/*.md` | Project | `title`, `description`, `link_to`, `image`, `github`, `gitlab`, `codeberg`, `forgejo`, `demo`, `tags` |
 
 The Markdown body is rendered to HTML by mork at build time and stored in `content_index.json`. The SPA fetches this JSON once at boot — there is no Markdown parsing in the browser.
+
+Raw HTML pages live in the same `content/pages/` tree: `demo/index.html` owns `/demo`, `about.html` owns `/about`, nested files map to nested routes, and pages are emitted verbatim to `dist/<route>/index.html`. Route conflicts with Markdown pages or built-in SPA routes fail the build before any output is written. A page that includes a `<div data-arata-site-chrome></div>` mount point gets the site navigation (brand, menu, theme toggle) mounted there at runtime via a build-injected boot script; without the mount point the page is published exactly as written. See the Raw HTML pages section of the configuration guide.
 
 See [content-authoring.md](content/posts/content-authoring.md) for the full content authoring guide.
 
