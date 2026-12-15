@@ -33,7 +33,6 @@ import shortcodes/asciinema
 import shortcodes/echarts
 import shortcodes/typed
 import shortcodes/video
-import shortcodes/youtube
 
 /// Convert a Markdown string to its final HTML: every rendered `<table>` is
 /// wrapped in a horizontally scrollable `<div class="table-wrap">` so wide
@@ -47,8 +46,8 @@ pub fn to_html(markdown: String) -> String {
   |> wrap_tables
 }
 
-/// Expand `video`, `asciinema`, `echarts`, `typed`, and `youtube`
-/// shortcodes in Markdown before it reaches mork.
+/// Expand `video`, `asciinema`, `echarts`, and `typed` shortcodes in
+/// Markdown before it reaches mork.
 ///
 /// Only these generic shortcodes are recognized here; other `{{ ... }}`
 /// constructs are passed through unchanged so existing content is preserved.
@@ -224,8 +223,7 @@ fn take_backtick_run_go(text: String, run: String) -> #(String, String) {
 }
 
 /// Expand `{{ video(...) }}`, `{{ asciinema(...) }}`, `{{ echarts(...) }}`,
-/// `{{ typed(...) }}`, and `{{ youtube(...) }}` occurrences in one
-/// code-free fragment.
+/// and `{{ typed(...) }}` occurrences in one code-free fragment.
 fn expand_braces(text: String, acc: String) -> Result(String, String) {
   case string.split_once(text, "{{") {
     Error(_) -> Ok(acc <> text)
@@ -276,15 +274,7 @@ fn expand_shortcode(inner: String) -> Result(Option(String), String) {
                     Ok(html) -> Ok(Some(html))
                     Error(error) -> Error(typed.render_error(error))
                   }
-                None ->
-                  case call_args(inner, "youtube") {
-                    Some(arg_string) ->
-                      case youtube.render(arg_string) {
-                        Ok(html) -> Ok(Some(html))
-                        Error(error) -> Error(youtube.render_error(error))
-                      }
-                    None -> Ok(None)
-                  }
+                None -> Ok(None)
               }
           }
       }
