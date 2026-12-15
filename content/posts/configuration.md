@@ -1010,6 +1010,8 @@ There is no frontmatter — the file is published as written.
 
 Authoring rules:
 
+- Live example: `/demo` on this site is itself a raw HTML page
+  (`content/pages/demo/index.html`) with the mount point below.
 - The page is emitted verbatim to `dist/<route>/index.html`. Its `<title>`
   (when present) is used in `sitemap.xml` and `llms.txt`; raw pages are not
   part of the SPA search index and are never rendered by the SPA.
