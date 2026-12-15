@@ -1,0 +1,39 @@
+/* =========================================================================
+   youtube.css — youtube shortcode embeds.
+   The markup is a semantic <figure class="youtube-embed"> with a
+   responsive 16/9 player holder containing the YouTube iframe. The
+   iframe needs no runtime enhancement, so these rules only reserve
+   the stable aspect-ratio box before the embed loads.
+   ========================================================================= */
+
+.youtube-embed {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.25em 0;
+}
+
+.youtube-embed-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-1);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.youtube-embed-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.youtube-embed figcaption {
+    margin-top: 0.5em;
+    font-size: 0.95em;
+    color: var(--text-2);
+    text-align: center;
+    text-wrap: pretty;
+}
