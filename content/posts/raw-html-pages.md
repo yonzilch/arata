@@ -101,9 +101,22 @@ That restraint is the point. A sophisticated system should feel almost obvious f
 
 Arata has therefore grown beyond a blog theme into a **static-first page system**: Markdown pages provide the stable mainline, Raw HTML pages provide legitimate page-level escape, and optional Site Chrome preserves site continuity where authors want it.
 
+## Conclusion: the question changed before the feature list did
+
+The significance of this change is not simply that Arata gained another bullet on a feature checklist. Static generators have been able to copy an HTML file into an output directory for years. Feature parity was never the interesting problem.
+
+The deeper shift is a change in the question Arata asks. The old question was: *How should Markdown be rendered elegantly?* The new question is harder and more timely: *In a world where AI can generate a complete page in seconds, how can structured content written by humans and freely formed pages produced by AI or designers share one coherent site identity?*
+
+That is the reality Raw HTML Pages is built for. A generated landing page is no longer an orphan attached to the side of a blog, nor is it forced to masquerade as a post. It receives an address through the same route graph, appears in the same sitemap, and can choose—explicitly—whether to reconnect to the site’s navigation and theme. Human authorship keeps its stable mainline; machine-generated or handcrafted pages gain citizenship without surrendering their form.
+
+Established generators are unlikely to make this turn casually. Their histories, ecosystems, and user expectations are built around publishing Markdown elegantly. Arata is not rejecting that foundation; it is widening the definition of what belongs in the content tree. Placement comes before rendering, ownership before decoration, and continuity without uniformity.
+
+That is why this release matters. It does not merely make Arata a stronger static generator. It changes what Arata believes a site is made of.
+
 > Markdown by default. Raw HTML when needed. Modern page capabilities when it matters.
 
-Further reading:
+### Further reading
 
-- [Configuration guide](/posts/configuration): the Raw HTML pages section covers routing rules, conflicts, the Site Chrome contract, and hosting requirements.
-- [`/demo`](/demo): a raw HTML page on this very site, connected through its mount point.
+- [Configuration guide: Raw HTML pages](/posts/configuration) — the operational reference: discovery, route derivation, conflict rules, Site Chrome, and hosting requirements.
+- [`/demo`](/demo) — a living specimen on this site: a standalone HTML document that chooses to reconnect through the Site Chrome mount.
+- [Shortcode reference](/posts/shortcodes) — the Markdown-native counterpart for embeds inside structured content.
