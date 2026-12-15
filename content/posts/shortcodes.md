@@ -1,13 +1,13 @@
 +++
 title = "Shortcode Reference"
 date = "2026-06-22"
-description = "Reference for the note, character, image, video, asciinema, echarts, typed, and youtube shortcodes available in arata posts."
+description = "Reference for the note, character, image, video, asciinema, echarts, and typed shortcodes available in arata posts."
 tags = ["docs", "shortcodes"]
 +++
 
 # Shortcode Reference
 
-Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video`, `asciinema`, `echarts`, `typed`, and `youtube` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video`, `asciinema`, `echarts`, `typed`, and `youtube` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` / `{{ echarts(...) }}` / `{{ typed(...) }}` / `{{ youtube(...) }}` and expanded at build time.
+Arata supports the `note`, `character`, and `image` shortcodes mirroring selected apollo `templates/shortcodes/` behavior, plus the generic `video`, `asciinema`, `echarts`, and `typed` shortcodes for declarative media embeds. The first three are Gleam functions in `src/shortcodes/` that return HTML strings; `video`, `asciinema`, `echarts`, and `typed` are written directly in Markdown as `{{ video(...) }}` / `{{ asciinema(...) }}` / `{{ echarts(...) }}` / `{{ typed(...) }}` and expanded at build time.
 
 Mermaid diagrams are no longer implemented as a shortcode. Use native Markdown fenced code blocks instead:
 
@@ -298,54 +298,3 @@ Validation is strict: a missing or empty `strings`, an unknown parameter, and an
 - Users with `prefers-reduced-motion` get no animation and no runtime download: the first string simply remains as static text.
 - For assistive technology, the animating target is `aria-hidden` (it changes character by character) and the full string list is exposed through `aria-label` on the outer span; the cursor is also `aria-hidden`.
 - If the runtime cannot be loaded, the first string remains as readable plain text; enhancement failure never removes that baseline.
-
-## youtube
-
-A declarative [YouTube](https://www.youtube.com/) video embed, following Hugo's `youtube` shortcode. Only `id` is required; everything else is optional. The embed always uses the privacy-enhanced `www.youtube-nocookie.com` host (Hugo makes this opt-in via its `privacyEnhanced` setting; arata always enables it) and needs no runtime assets or JavaScript: it is a plain responsive iframe.
-
-Minimal example (only `id`, an 11-character video ID):
-
-```markdown
-{{ youtube(id="0RKpf3rK57I") }}
-```
-
-With title, caption, loading, and start/end times:
-
-```markdown
-{{ youtube(id="0RKpf3rK57I", title="Demo", caption="A demo video.", loading="lazy", start=30, end=60) }}
-```
-
-With playback flags (the bare flag form works too):
-
-```markdown
-{{ youtube(id="0RKpf3rK57I", autoplay=true, loop=true) }}
-```
-
-Live example — embedded from `youtube-nocookie.com` with the shortcode above:
-
-{{ youtube(id="0RKpf3rK57I", title="YouTube embed demo", caption="Embedded via the youtube shortcode.") }}
-
-**Parameters:**
-
-| Param             | Type          | Required | Default         | Description                                                                                   |
-| ----------------- | ------------- | -------- | --------------- | --------------------------------------------------------------------------------------------- |
-| `id`              | String        | Yes      | —               | YouTube video ID: exactly 11 characters from `A-Z`, `a-z`, `0-9`, `-`, `_`. Validated strictly before it enters the embed URL. |
-| `title`           | String        | No       | `"YouTube video"` | The `title` attribute of the iframe (accessible name for the embed).                        |
-| `caption`         | String        | No       | —               | Caption text rendered with the figure.                                                        |
-| `loading`         | String        | No       | `"lazy"`        | Iframe loading behavior: `"lazy"` or `"eager"`.                                               |
-| `start`           | Int           | No       | —               | Seconds from the start of the video when playback should begin (non-negative integer).        |
-| `end`             | Int           | No       | —               | Seconds from the start when playback should stop; must be after `start` when both are set.    |
-| `autoplay`        | `true`/`false`| No       | `false`         | Whether to autoplay. Forces `mute` on, matching Hugo and browser autoplay policies.          |
-| `mute`            | `true`/`false`| No       | `false`         | Whether the video starts muted.                                                               |
-| `loop`            | `true`/`false`| No       | `false`         | Whether to loop the video (also sets `playlist=<id>`, which the YouTube embed API requires for single-video loops). |
-| `controls`        | `true`/`false`| No       | `true`          | Whether to display the player controls; `false` hides them.                                   |
-| `allow_fullscreen`| `true`/`false`| No       | `true`          | Whether the iframe may enter fullscreen (`allowfullscreen` attribute).                        |
-
-Validation is strict: a missing or malformed `id`, an unknown parameter, an invalid integer, boolean, or `loading` value, and an `end` that is not after `start` each fail the build with a clear error naming the source file. Values may be double-quoted, single-quoted, or bare; boolean parameters also accept the bare flag form (`autoplay` means `autoplay=true`). Example: `{{ youtube(id="0RKpf3rK57I", autoplay) }}`.
-
-### Playback behavior
-
-- The shortcode renders a semantic `<figure>` with a responsive 16/9 holder containing the iframe, loaded from `https://www.youtube-nocookie.com/embed/<id>`. There is no runtime enhancement and no initialization script: the iframe is the baseline and works without JavaScript (it still needs network access to YouTube when it loads), and pages without embeds never contact YouTube.
-- Parameters the author omits stay unset: an all-defaults embed has no query string at all. `autoplay=true` additionally forces `mute=1` in the embed URL.
-- `loading` defaults to `"lazy"` (Hugo defaults to `"eager"`), so off-screen embeds do not load until scrolled near.
-- Deliberate differences from Hugo's shortcode: snake_case parameter names (`allow_fullscreen`, not `allowFullScreen`), the nocookie host always on, no `class` passthrough for the wrapper (styling lives in `src/css/youtube.css`), and no positional form — `id` must be named, as with every arata shortcode.
