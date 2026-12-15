@@ -64,6 +64,7 @@ flowchart TD
 - **Asciinema shortcode** — `{{ asciinema(src="/casts/demo.cast", ...) }}` embeds terminal recordings with the asciinema player, expanded at build time and enhanced lazily at runtime (player JS/CSS load only on pages with embeds; URLs configurable via `[assets]`)
 - **ECharts shortcode** — `{{ echarts(src="/charts/line-chart.json", height="420px", theme="dark") }}` embeds ECharts charts from a JSON option document, expanded at build time and enhanced lazily at runtime (ECharts loads only on pages with embeds, charts resize with their container and follow the site theme by default; URL configurable via `[assets]`)
 - **Typed shortcode** — `{{ typed(strings="First sentence.|Second sentence.", type_speed=50, loop=true) }}` embeds Typed.js typing animations from pipe-separated plain-text strings, expanded at build time and enhanced lazily at runtime (Typed.js loads only on pages with embeds; the first string is the fallback when enhancement fails or reduced motion is preferred; URL configurable via `[assets]`)
+- **YouTube shortcode** — `{{ youtube(id="0RKpf3rK57I", loading="lazy", start=30) }}` embeds YouTube videos in a responsive 16/9 iframe, expanded at build time (privacy-enhanced `youtube-nocookie.com` host, no runtime assets or JavaScript needed; playback parameters such as `autoplay`, `loop`, and `start`/`end` are validated at build time)
 - **MathJax Rendering** toggle with `mathjax`
 - **Mermaid diagrams** — use native Markdown fenced code blocks with `mermaid` language for client-side rendering
 - **Post cards** — each post on `/posts` is wrapped in a bordered card with a hover effect, with clickable tag pills between the title and content
@@ -190,6 +191,7 @@ arata/
 │   │   ├── asciinema.css      # asciinema shortcode embed
 │   │   ├── echarts.css        # echarts shortcode embed
 │   │   ├── typed.css          # typed shortcode cursor/fade animations
+│   │   ├── youtube.css        # youtube shortcode embed
 │   │   └── accessibility.css  # :focus-visible outlines + .skip-link
 │   ├── data/                  # content models + shared metadata types
 │   │   ├── site.gleam         # SiteMeta, Analytics, CommentsConfig types
@@ -339,7 +341,7 @@ See [configuration.md](content/posts/configuration.md) for the full configuratio
 
 ## CSS
 
-Arata keeps its source CSS split into 21 modules under `src/css/`:
+Arata keeps its source CSS split into 22 modules under `src/css/`:
 
 ```txt
 fonts.css
@@ -362,6 +364,7 @@ video.css
 asciinema.css
 echarts.css
 typed.css
+youtube.css
 accessibility.css
 ```
 
@@ -394,6 +397,7 @@ video
 asciinema
 echarts
 typed
+youtube
 accessibility
 ```
 
