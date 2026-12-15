@@ -32,6 +32,7 @@ import effect/echarts as echarts_effect
 import effect/fragment as fragment_effect
 import effect/lightbox as lightbox_effect
 import effect/note as note_effect
+import effect/raw_navigation as raw_navigation_effect
 import effect/script as script_effect
 import effect/search as search_effect
 import effect/syntax_highlight as syntax_highlight_effect
@@ -94,6 +95,7 @@ pub type Model {
     links: List(Link),
     homepage: Page,
     pages: List(Page),
+    raw_pages: List(String),
     content_state: ContentState,
     active_heading: Option(String),
     theme: theme_effect.Theme,
@@ -140,6 +142,7 @@ fn init(_flags: Nil) -> #(Model, effect.Effect(Msg)) {
         subtitle: option.None,
       ),
       pages: [],
+      raw_pages: [],
       content_state: ContentLoading,
       active_heading: option.None,
       // Placeholder only: `init_theme` resolves the persisted/system theme
@@ -334,6 +337,7 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
               site_meta: site_meta,
               posts: order_posts(content.posts),
               pages: content.pages,
+              raw_pages: content.raw_pages,
               homepage: content.homepage,
               links: content.links,
               projects: content.projects,
@@ -352,6 +356,13 @@ fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
               configured_analytics_effect(application_config),
               configured_lightbox_effect(application_config),
               configured_post_effects(new_model),
+              effect.map(
+                raw_navigation_effect.install(
+                  application_config.base_path,
+                  content.raw_pages,
+                ),
+                fn(_) { NoOp },
+              ),
               fragment_restore_effect(),
             ]),
           )

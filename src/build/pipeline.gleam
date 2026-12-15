@@ -228,11 +228,16 @@ pub fn run() -> Result(Nil, String) {
           // 9. Static assets.
           copy_directory_contents(static_dir, dist_dir)
 
-          // 9b. Raw HTML pages.
-          emit_raw_pages(raw_html_pages)
+          // 9b. Raw HTML pages (verbatim unless they opt into the site
+          // chrome; see emit_raw_page).
+          emit_raw_pages(raw_html_pages, site_config.base_path)
 
           // 10. Browser bundle.
           bundle_spa()
+
+          // 11. Site chrome manifest and bundle for raw HTML pages.
+          write(dist_dir <> "/arata-site.json", site_chrome_json(site_config))
+          bundle_site_chrome()
 
           print_build_summary(site_config.feed_mode)
 
@@ -468,14 +473,58 @@ const raw_pages_manifest_path = css_entry_dir <> "/raw-pages-manifest.txt"
 /// Emit every raw HTML page to `dist/<route>/index.html` and prune
 /// output left over from routes the previous build emitted.
 ///
-/// Pages are copied verbatim.
-fn emit_raw_pages(pages: List(content_raw_pages.RawPage)) -> Nil {
-  list.each(pages, fn(page) {
-    let dest_dir = dist_dir <> "/" <> page.route
-    let _ = simplifile.create_directory_all(dest_dir)
-    copy_file(page.source_path, dest_dir <> "/index.html")
-  })
+/// Pages are copied verbatim here; `emit_raw_page/2` only alters a
+/// page that opts into the site chrome by injecting its boot script.
+fn emit_raw_pages(
+  pages: List(content_raw_pages.RawPage),
+  base_path: String,
+) -> Nil {
+  list.each(pages, fn(page) { emit_raw_page(page, base_path) })
   prune_stale_raw_pages(pages)
+}
+
+fn emit_raw_page(page: content_raw_pages.RawPage, base_path: String) -> Nil {
+  let dest_dir = dist_dir <> "/" <> page.route
+  let dest = dest_dir <> "/index.html"
+  let _ = simplifile.create_directory_all(dest_dir)
+  case simplifile.read(page.source_path) {
+    Ok(html) -> write(dest, chrome_script_injection(html, base_path))
+    Error(_) -> copy_file(page.source_path, dest)
+  }
+}
+
+/// Inject the site chrome boot script into a raw page that opted into
+/// the chrome by containing a `data-arata-site-chrome` mount point.
+///
+/// Pages without the mount point (standalone by design) and pages
+/// already referencing the bundle are returned byte-identical. The
+/// script tag goes immediately before the last `</body>`; without
+/// one it is appended at the end of the document.
+fn chrome_script_injection(html: String, base_path: String) -> String {
+  case string.contains(html, "data-arata-site-chrome") {
+    False -> html
+    True ->
+      case string.contains(html, "arata-chrome.js") {
+        True -> html
+        False -> {
+          let tag =
+            "<script defer src=\""
+            <> config.with_base_path(base_path, "/arata-chrome.js")
+            <> "\"></script>"
+          let parts = string.split(html, "</body>")
+          case list.length(parts) {
+            1 -> html <> tag
+            _ -> {
+              let head =
+                list.take(parts, list.length(parts) - 1)
+                |> string.join("</body>")
+              let tail = list.last(parts) |> result.unwrap("")
+              head <> tag <> "</body>" <> tail
+            }
+          }
+        }
+      }
+  }
 }
 
 fn prune_stale_raw_pages(pages: List(content_raw_pages.RawPage)) -> Nil {
@@ -575,6 +624,57 @@ fn bundle_spa() -> Nil {
       Nil
     }
   }
+}
+
+/// Bundle the site chrome boot script into `dist/arata-chrome.js`.
+///
+/// The boot script is a self-contained plain-JS entry (no Gleam
+/// runtime) that raw HTML pages opt into via the
+/// `data-arata-site-chrome` mount point. A bundling failure only
+/// loses the chrome enhancement — raw pages still work standalone —
+/// so it warns instead of aborting the build, mirroring `bundle_spa`.
+fn bundle_site_chrome() -> Nil {
+  let command =
+    "bun build src/ffi/site_chrome.mjs --outfile "
+    <> dist_dir
+    <> "/arata-chrome.js --target=browser --minify 2>/dev/null"
+
+  case run_command(command) {
+    0 -> Nil
+
+    exit_code -> {
+      io.println(
+        "Warning: site chrome bundle failed (exit "
+        <> int.to_string(exit_code)
+        <> "). Raw pages keep working without the chrome; run the "
+        <> "command manually to debug.",
+      )
+
+      Nil
+    }
+  }
+}
+
+/// Serialize the minimal site data the site chrome boot script needs:
+/// brand title, deployment base path, and navigation menu.
+///
+/// Menu URLs are already base-path-resolved by configuration
+/// resolution, so the boot script can use them as-is.
+fn site_chrome_json(site_config: config.Config) -> String {
+  json.object([
+    #("title", json.string(site_config.title)),
+    #("base_path", json.string(site_config.base_path)),
+    #(
+      "menu",
+      json.array(site_config.menu, fn(item) {
+        json.object([
+          #("name", json.string(item.name)),
+          #("url", json.string(item.url)),
+        ])
+      }),
+    ),
+  ])
+  |> json.to_string
 }
 
 /// Convert a simplifile error to a readable string.
